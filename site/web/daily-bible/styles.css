@@ -2237,3 +2237,13 @@ body.hz .hz-full .hz-vbar { left: 30px; right: 26px; }
 .hz-dock button.due::after { content: ''; position: absolute; top: 2px; right: 6px; width: 5px; height: 5px; border-radius: 50%; background: #E0A9A0; }
 .hz-commit li { color: var(--faint); } .hz-commit li.ok { color: var(--ink); }
 .hz-commit li svg { width: 15px; height: 15px; margin-top: 5px; stroke: currentColor; fill: none; flex: none; }
+/* opening, in order: the verse alone → it fades → the name → into the app */
+.hz-open .hz-o1, .hz-open .hz-o2 { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 34px; text-align: center; }
+.hz-open.full .hz-o1 { opacity: 0; animation: hz-o1 4.2s ease .3s forwards; }
+.hz-open.full .hz-o1 .hz-overse, .hz-open.full .hz-o1 .hz-oref { opacity: 1; animation: none; }
+.hz-open.full .hz-o1 .hz-oref { margin-top: 16px; }
+@keyframes hz-o1 { 0% { opacity: 0; } 18% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+.hz-open .hz-omark, html[lang="ko"] .hz-open .hz-omark { font: italic 400 54px/1 var(--serif); letter-spacing: -.03em; color: var(--ink); opacity: 0; transform: translateY(8px); }
+.hz-open.full .hz-omark { animation: hz-rise 1.3s cubic-bezier(.2,.7,.2,1) 4.6s forwards; }
+.hz-open.quick .hz-omark { animation: hz-rise .7s ease 0s forwards; }
+.hz-open.full .hz-ofoot { animation-delay: 4.8s; } .hz-open.quick .hz-ofoot { animation-delay: .2s; }
