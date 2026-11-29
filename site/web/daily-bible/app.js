@@ -5,6 +5,8 @@
 'use strict';
 // The same code runs two apps: daily thanks, and daily bible (window.DT_APP = 'bible'), sharing one set of data.
 const BIBLE_MODE = window.DT_APP === 'bible';
+// Hephzibah (dailyjourney.org/hephzibah/): the same Bible app shown as one conversation (window.DT_SHELL = 'chat')
+const CHAT = BIBLE_MODE && window.DT_SHELL === 'chat';
 // bytes → binary string in pieces (one big String.fromCharCode(...bytes) overflows the stack on long recordings)
 function binStr(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return s; }
 // The Bible app's name: 'daily bible', or 'daily journey' where the page sets window.DT_BRAND = 'journey' (dailyjourney.org).
@@ -4502,6 +4504,7 @@ function hideNudge() {
 }
 
 function render(keepIndex) {
+  if (CHAT) { state.immersive = false; $('#app').classList.remove('immersive'); renderChat(); document.dispatchEvent(new CustomEvent('dt:render', { detail: { tab: 'chat' } })); return; }
   $('#app').classList.toggle('immersive', state.immersive);
   if (!state.immersive || state.immFeed !== 'public') document.querySelector('.gesture-hint:not(.back-hint)')?.remove();
   if (state.immersive) {
@@ -6905,6 +6908,282 @@ if (BIBLE_MODE) bibleShell();
 applyStatic();
 if (BIBLE_MODE) document.title = t('bb.title').replace('Daily Bible', 'Daily Journey');
 applyTextSize();
+/* ---------------- Hephzibah: the same app, as one conversation ----------------
+   dailyjourney.org/hephzibah/ runs this same code with window.DT_SHELL = 'chat'. Same account, same server,
+   same records (it shares this site's storage with /daily-bible/): today's passage up and down one verse at a time,
+   a few lines of thanks, prayer and reflection, the community's posts with hearts and "I prayed", and the rest
+   (login, translations, settings, invites) through the sheets the main app already has. */
+Object.assign(STR.ko, { 'hz.iPray': "기도할게요", 'hz.prayed': "기도했어요 ✓", 'hz.ph': "무엇이든 적어 보세요…", 'hz.send': "보내기", 'hz.me': "나",
+  'hz.morning': "좋은 아침이에요", 'hz.day': "반가워요", 'hz.evening': "좋은 저녁이에요", 'hz.hi': "{g}{n}. 오늘의 말씀이에요.", 'hz.swipe': "위아래로 넘겨 보세요.",
+  'hz.cont': "{r}부터 이어 읽어요.", 'hz.read': "다 읽었어요", 'hz.done': "오늘의 말씀을 다 읽었어요.", 'hz.chDone': "{r} 다 읽었어요.", 'hz.loading': "말씀을 불러오는 중…", 'hz.offline': "말씀을 불러오지 못했어요. 인터넷을 확인해 주세요.", 'hz.retry': "다시 시도",
+  'hz.ask': "오늘 감사한 것 몇 가지 적어 볼까요? 한 줄씩 보내 주세요.", 'hz.askEx': "예: 아침 햇살, 가족과 먹은 저녁",
+  'hz.more1': "좋아요. 하나 더 있을까요?", 'hz.more2': "고마운 마음이 느껴져요. 또 있나요?", 'hz.more3': "세 가지나 적었네요. 더 써도 되고, 여기서 마쳐도 돼요.",
+  'hz.one': "하나 더 쓸게요", 'hz.fin': "다 썼어요", 'hz.myThanks': "오늘의 감사",
+  'hz.who': "누구와 나눌까요?", 'hz.all': "모두", 'hz.onlyMe': "나만 보기", 'hz.shared': "{w}에 나눴어요.", 'hz.kept': "나만 보기로 저장했어요.",
+  'hz.see': "다른 분들의 오늘도 볼까요?", 'hz.show': "보여 주세요", 'hz.later': "나중에", 'hz.feedT': "오늘의 나눔", 'hz.none': "아직 나눈 글이 없어요. 공동체를 만들거나 초대 링크로 들어오면 여기 보여요.",
+  'hz.end': "오늘도 말씀 앞에. 내일 이 시간에 다시 만나요.", 'hz.again': "말씀 다시 보기", 'hz.contBtn': "이어 읽기", 'hz.prayAsk': "기도제목 나누기", 'hz.medAsk': "묵상 쓰기", 'hz.moreThanks': "감사 더 쓰기",
+  'hz.prayQ': "어떤 기도제목이 있나요? 편하게 적어 주세요.", 'hz.prayOk': "기도제목을 나눴어요. 누가 기도해 주면 알려 드릴게요.", 'hz.prayMine': "나의 기도제목",
+  'hz.medQ': "오늘 말씀({r})에서 받은 은혜를 적어 보세요.", 'hz.medOk': "묵상을 저장했어요.", 'hz.medMine': "나의 묵상",
+  'hz.login': "로그인", 'hz.needLogin': "로그인하면 공동체와 나눈 글이 올라가고, 다른 휴대폰에서도 그대로 이어져요.", 'hz.signedIn': "로그인했어요. 기록이 이어져요.",
+  'hz.help': "말씀을 읽거나, 감사·기도제목·묵상을 적거나, 공동체를 볼 수 있어요.", 'hz.groups': "내 공동체", 'hz.noGroups': "아직 공동체가 없어요.", 'hz.newGroup': "공동체 만들기", 'hz.code': "코드로 들어가기", 'hz.invite': "{g} 초대",
+  'hz.meT': "나의 기록", 'hz.streak': "연속 {n}일", 'hz.rt': "통독 {n} / 1189장", 'hz.todayOk': "오늘의 말씀 ✓", 'hz.todayNo': "오늘의 말씀 아직", 'hz.tr': "역본 바꾸기", 'hz.settings': "설정", 'hz.classic': "기존 화면으로 보기", 'hz.name': "이름 바꾸기", 'hz.logout': "로그아웃",
+  'hz.begin': "시작하기", 'hz.verse': "너를 <em>헵시바</em>라 하리니<br>이는 여호와께서 너를 기뻐하실 것이며", 'hz.ref': "이사야 62:4" });
+Object.assign(STR.en, { 'hz.iPray': "I’ll pray", 'hz.prayed': "Prayed ✓", 'hz.ph': "Write anything…", 'hz.send': "Send", 'hz.me': "Me",
+  'hz.morning': "Good morning", 'hz.day': "Hello", 'hz.evening': "Good evening", 'hz.hi': "{g}{n}. Here’s today’s passage.", 'hz.swipe': "Swipe up and down.",
+  'hz.cont': "Picking up at {r}.", 'hz.read': "Read", 'hz.done': "You read today’s passage.", 'hz.chDone': "You read {r}.", 'hz.loading': "Loading the passage…", 'hz.offline': "Couldn’t load the passage. Check your connection.", 'hz.retry': "Try again",
+  'hz.ask': "Want to write down a few things you’re thankful for? Send them one line at a time.", 'hz.askEx': "e.g. morning light, dinner with family",
+  'hz.more1': "Lovely. Anything else?", 'hz.more2': "That’s a grateful heart. One more?", 'hz.more3': "Three already. Write more, or stop here.",
+  'hz.one': "One more", 'hz.fin': "That’s all", 'hz.myThanks': "Today’s thanks",
+  'hz.who': "Who should see it?", 'hz.all': "Everyone", 'hz.onlyMe': "Only me", 'hz.shared': "Shared with {w}.", 'hz.kept': "Saved just for you.",
+  'hz.see': "Want to see others’ today?", 'hz.show': "Show me", 'hz.later': "Later", 'hz.feedT': "Shared today", 'hz.none': "Nothing shared yet. Make a community or join one with an invite link and it shows up here.",
+  'hz.end': "Another day with the Word. See you tomorrow, same time.", 'hz.again': "See the passage again", 'hz.contBtn': "Keep reading", 'hz.prayAsk': "Share a prayer request", 'hz.medAsk': "Write a reflection", 'hz.moreThanks': "Add more thanks",
+  'hz.prayQ': "What would you like prayer for? Write it however you like.", 'hz.prayOk': "Shared. We’ll let you know when someone prays.", 'hz.prayMine': "My prayer request",
+  'hz.medQ': "What did today’s passage ({r}) say to you?", 'hz.medOk': "Reflection saved.", 'hz.medMine': "My reflection",
+  'hz.login': "Sign in", 'hz.needLogin': "Sign in so what you share reaches your community and follows you to any phone.", 'hz.signedIn': "Signed in. Your records follow you.",
+  'hz.help': "You can read the passage, write thanks, a prayer request or a reflection, or see your community.", 'hz.groups': "My communities", 'hz.noGroups': "No community yet.", 'hz.newGroup': "Make a community", 'hz.code': "Join with a code", 'hz.invite': "Invite to {g}",
+  'hz.meT': "My journey", 'hz.streak': "{n}-day streak", 'hz.rt': "Read-through {n} / 1189", 'hz.todayOk': "Today’s passage ✓", 'hz.todayNo': "Today’s passage not yet", 'hz.tr': "Change translation", 'hz.settings': "Settings", 'hz.classic': "Open the classic view", 'hz.name': "Change my name", 'hz.logout': "Sign out",
+  'hz.begin': "Begin", 'hz.verse': "You shall be called <em>Hephzibah</em> —<br>My delight is in you.", 'hz.ref': "Isaiah 62:4" });
+Object.assign(STR.es, { 'hz.iPray': "Oraré", 'hz.prayed': "Oré ✓", 'hz.ph': "Escribe lo que quieras…", 'hz.send': "Enviar", 'hz.me': "Yo",
+  'hz.morning': "Buenos días", 'hz.day': "Hola", 'hz.evening': "Buenas noches", 'hz.hi': "{g}{n}. Este es el pasaje de hoy.", 'hz.swipe': "Desliza hacia arriba y abajo.",
+  'hz.cont': "Seguimos en {r}.", 'hz.read': "Leído", 'hz.done': "Leíste el pasaje de hoy.", 'hz.chDone': "Leíste {r}.", 'hz.loading': "Cargando el pasaje…", 'hz.offline': "No se pudo cargar el pasaje. Revisa tu conexión.", 'hz.retry': "Reintentar",
+  'hz.ask': "¿Escribimos algunas cosas por las que estás agradecido? Una línea a la vez.", 'hz.askEx': "p. ej. la luz de la mañana, la cena en familia",
+  'hz.more1': "Qué bien. ¿Algo más?", 'hz.more2': "Qué corazón agradecido. ¿Otra?", 'hz.more3': "Ya van tres. Escribe más o termina aquí.",
+  'hz.one': "Una más", 'hz.fin': "Eso es todo", 'hz.myThanks': "Gratitud de hoy",
+  'hz.who': "¿Quién puede verlo?", 'hz.all': "Todos", 'hz.onlyMe': "Solo yo", 'hz.shared': "Compartido con {w}.", 'hz.kept': "Guardado solo para ti.",
+  'hz.see': "¿Vemos el día de los demás?", 'hz.show': "Muéstrame", 'hz.later': "Más tarde", 'hz.feedT': "Compartido hoy", 'hz.none': "Aún no hay nada. Crea una comunidad o únete con un enlace y aparecerá aquí.",
+  'hz.end': "Otro día con la Palabra. Hasta mañana a esta hora.", 'hz.again': "Ver el pasaje otra vez", 'hz.contBtn': "Seguir leyendo", 'hz.prayAsk': "Compartir una petición", 'hz.medAsk': "Escribir una reflexión", 'hz.moreThanks': "Agregar más gratitud",
+  'hz.prayQ': "¿Por qué quieres que oremos? Escríbelo como quieras.", 'hz.prayOk': "Compartido. Te avisaremos cuando alguien ore.", 'hz.prayMine': "Mi petición",
+  'hz.medQ': "¿Qué te dijo el pasaje de hoy ({r})?", 'hz.medOk': "Reflexión guardada.", 'hz.medMine': "Mi reflexión",
+  'hz.login': "Iniciar sesión", 'hz.needLogin': "Inicia sesión para que lo que compartes llegue a tu comunidad y te siga en cualquier teléfono.", 'hz.signedIn': "Sesión iniciada. Tus registros te siguen.",
+  'hz.help': "Puedes leer el pasaje, escribir gratitud, una petición o una reflexión, o ver tu comunidad.", 'hz.groups': "Mis comunidades", 'hz.noGroups': "Aún no tienes comunidad.", 'hz.newGroup': "Crear comunidad", 'hz.code': "Unirme con un código", 'hz.invite': "Invitar a {g}",
+  'hz.meT': "Mi camino", 'hz.streak': "{n} días seguidos", 'hz.rt': "Lectura completa {n} / 1189", 'hz.todayOk': "Pasaje de hoy ✓", 'hz.todayNo': "Pasaje de hoy pendiente", 'hz.tr': "Cambiar traducción", 'hz.settings': "Ajustes", 'hz.classic': "Abrir la vista clásica", 'hz.name': "Cambiar mi nombre", 'hz.logout': "Cerrar sesión",
+  'hz.begin': "Comenzar", 'hz.verse': "Serás llamada <em>Hephzibah</em> —<br>Mi deleite está en ti.", 'hz.ref': "Isaías 62:4" });
+
+const hz = { mode: 'idle', thanks: [], built: false, live: {} };
+const hzCk = '<svg class="hz-ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const hzStream = () => $('#hz-stream');
+const hzScroll = () => requestAnimationFrame(() => { const s = hzStream(); s?.scrollTo({ top: s.scrollHeight, behavior: 'smooth' }); });
+function hzYou(text) { const d = document.createElement('div'); d.className = 'hz-m hz-u'; d.innerHTML = `<span>${esc(text)}</span>`; hzStream()?.appendChild(d); hzScroll(); }
+function hzMe(html, after) {
+  const s = hzStream(); if (!s) return;
+  const d = document.createElement('div'); d.className = 'hz-m hz-a'; d.innerHTML = '<p class="hz-typing"><span></span><span></span><span></span></p>';
+  s.appendChild(d); hzScroll();
+  setTimeout(() => { d.innerHTML = typeof html === 'function' ? html() : html; d.classList.add('in'); hzScroll(); after && after(d); }, 420);
+  return d;
+}
+// gray pills; each one runs actions.hz('<what>|<id>') — or any of the app's own actions (data-action)
+const hzChips = list => `<div class="hz-chips">${list.filter(Boolean).map(([label, what, act]) => `<button data-action="${act || 'hz'}" data-id="${esc(what)}">${esc(label)}</button>`).join('')}</div>`;
+// cards that stay current (hearts, "I prayed", counts): redrawn whenever the app re-renders
+function hzLive(key, fn) { hz.live[key] = fn; return `<div class="hz-live" data-live="${key}">${fn()}</div>`; }
+function hzRefresh() { document.querySelectorAll('.hz-live').forEach(el => { const f = hz.live[el.dataset.live]; if (f) el.innerHTML = f(); }); hzTop(); }
+const hzFirst = () => { const n = (data.settings.myName || '').trim(); return n ? n.split(/\s+/)[0] : ''; };
+const hzGreet = () => { const h = new Date().getHours(); return t(h < 11 ? 'hz.morning' : h < 18 ? 'hz.day' : 'hz.evening'); };
+
+function hzTop() {
+  const top = document.querySelector('.topbar'); if (!top) return;
+  const html = `<span class="hz-mark" aria-label="Hephzibah">Hephzibah</span><span class="hz-tools">
+    <button class="hz-pill" data-action="lang-menu">${esc(LANGS.find(x => x[0] === lang())?.[1] || '')}</button>
+    <button class="hz-pill" data-action="hz" data-id="me">${t('hz.me')}</button></span>`;
+  if (top.dataset.hz !== lang() + Cloud.on()) { top.innerHTML = html; top.dataset.hz = lang() + Cloud.on(); }
+}
+function renderChat() {
+  document.body.classList.add('hz');
+  hzTop();
+  if (hz.built && hzStream()) return hzRefresh();
+  hz.built = true; hz.live = {};
+  main.innerHTML = `<div class="hz-chat"><div class="hz-stream" id="hz-stream"></div>
+    <form class="hz-box" id="hz-box"><textarea id="hz-q" rows="1" enterkeyhint="send" placeholder="${esc(t('hz.ph'))}"></textarea>
+    <button class="hz-send" type="submit" aria-label="${esc(t('hz.send'))}">${icon('up')}</button></form></div>`;
+  const q = $('#hz-q'), f = $('#hz-box');
+  q.addEventListener('input', () => { q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 132) + 'px'; });
+  q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } });
+  f.addEventListener('submit', e => { e.preventDefault(); const v = q.value.trim(); if (!v) return; hzYou(v); q.value = ''; q.style.height = 'auto'; setTimeout(() => hzAnswer(v), 150); });
+  hzStart();
+}
+function hzStart() {
+  if (!data.readDevo?.[today()]) return hzPassage('today', true);
+  hzMe(`<p>${esc(t('hz.hi').replace('{g}', hzGreet()).replace('{n}', hzFirst() ? ', ' + hzFirst() : '').replace(/\. .*$/, '.'))}</p><p>${hzCk.replace('hz-ck', 'hz-ck hz-ck-in')}${t('hz.done')}</p>`
+    + hzChips([[t('hz.contBtn'), 'cont'], [t('hz.moreThanks'), 'thanks'], [t('hz.prayAsk'), 'pray'], [t('hz.feedT'), 'feed']]));
+  if (CLOUD && !Cloud.on()) hzLoginNudge();
+}
+function hzLoginNudge() { hzMe(`<p class="hz-hint">${t('hz.needLogin')}</p>` + hzChips([[t('hz.login'), '', 'wl-open']])); }
+
+/* 1) today's passage (or keep reading the Bible in order): one verse per slide, up and down */
+function hzPassage(kind, first) {
+  hz.mode = 'read';
+  const ref = kind === 'cont' ? { b: data.reading?.b || 1, c: data.reading?.c || 1, v: 0 } : todaysPassage(data.groups[0]?.id)?.ref;
+  if (!ref) return;
+  const r0 = kind === 'cont' ? { b: ref.b, c: ref.c } : ref;
+  const lead = kind === 'cont' ? t('hz.cont').replace('{r}', refText({ b: ref.b, c: ref.c })) : t('hz.hi').replace('{g}', hzGreet()).replace('{n}', hzFirst() ? ', ' + hzFirst() : '');
+  hzMe(`<p>${esc(lead)} <span class="hz-hint">${t('hz.swipe')}</span></p>
+    <div class="hz-verse"><div class="hz-reel"><div class="hz-slide"><p class="hz-t hz-hint">${t('hz.loading')}</p></div></div>
+    <div class="hz-vbar"><span class="hz-n"></span><span class="hz-down">${icon('down')}</span><span class="hz-ok">${hzCk}${t('hz.read')}</span></div></div>`, async d => {
+    const reel = d.querySelector('.hz-reel'), n = d.querySelector('.hz-n'), box = d.querySelector('.hz-verse');
+    let vs = [];
+    try {
+      for (let c = r0.c; c <= (r0.c2 > r0.c ? r0.c2 : r0.c); c++) {
+        let ch = (await fetchChapter(r0.b, c)).map(x => ({ ...x, c }));
+        if (kind !== 'cont' && r0.v) ch = ch.filter(x => r0.c2 > r0.c ? (c === r0.c ? x.v >= r0.v : c === r0.c2 ? x.v <= r0.e2 : true) : x.v >= r0.v && x.v <= (r0.v2 || r0.v));
+        vs = vs.concat(ch);
+      }
+    } catch { reel.innerHTML = `<div class="hz-slide"><p class="hz-t hz-hint">${t('hz.offline')}</p></div>`; d.insertAdjacentHTML('beforeend', hzChips([[t('hz.retry'), kind === 'cont' ? 'cont' : 'again']])); return; }
+    if (!vs.length) return;
+    reel.innerHTML = vs.map(x => `<div class="hz-slide"><p class="hz-t">${esc(x.text)}</p><p class="hz-r">${esc(refText({ b: r0.b, c: x.c, v: x.v, v2: x.v }))}</p></div>`).join('');
+    n.textContent = `1 / ${vs.length}`;
+    let fired = false;
+    const done = () => {
+      if (fired) return; fired = true; box.classList.add('done');
+      if (kind === 'cont') {   // a whole chapter: counts toward the read-through, and next time starts at the next one
+        const k = readKey(r0.b, r0.c); data.readDone = data.readDone || []; if (!data.readDone.includes(k)) data.readDone.push(k);
+        data.readLog = data.readLog || {}; data.readLog[k] = today(); if (!data.rtStart) data.rtStart = today();
+        const nx = nextChapter(r0.b, r0.c); if (nx) data.reading = { b: nx[0], c: nx[1], v: 1, at: new Date().toISOString() };
+        save(true); setTimeout(() => hzAfterRead(t('hz.chDone').replace('{r}', refText({ b: r0.b, c: r0.c }))), 600);
+      } else { const was = !!data.readDevo?.[today()]; markDevoRead(); save(true); setTimeout(() => was ? hzAfterRead(t('hz.done'), true) : hzAskThanks(), 600); }
+    };
+    reel.addEventListener('scroll', () => { const i = Math.round(reel.scrollTop / Math.max(1, reel.clientHeight)); n.textContent = `${i + 1} / ${vs.length}`; if (i >= vs.length - 1) done(); }, { passive: true });
+    if (vs.length === 1) setTimeout(done, 1500);
+  });
+  if (first && CLOUD && !Cloud.on()) setTimeout(hzLoginNudge, 900);
+}
+function hzAfterRead(msg, quiet) {
+  hz.mode = 'idle';
+  hzMe(`<p>${hzCk.replace('hz-ck', 'hz-ck hz-ck-in')}${esc(msg)}</p>` + hzChips([[t('hz.contBtn'), 'cont'], quiet ? null : [t('hz.moreThanks'), 'thanks'], [t('hz.medAsk'), 'med'], [t('hz.prayAsk'), 'pray']]));
+}
+
+/* 2) a few lines of thanks, then who sees them */
+function hzAskThanks() {
+  hz.mode = 'thanks'; hz.thanks = [];
+  hzMe(`<p>${hzCk.replace('hz-ck', 'hz-ck hz-ck-in')}${t('hz.done')}</p><p>${t('hz.ask')}</p><p class="hz-hint">${t('hz.askEx')}</p>`, () => $('#hz-q')?.focus());
+}
+function hzThanksLine(text) {
+  hz.thanks.push(text.slice(0, 300));
+  document.querySelectorAll('.hz-tmsg .hz-card, .hz-tmsg .hz-chips').forEach(x => x.remove());   // only the newest list stays
+  const m = t(hz.thanks.length === 1 ? 'hz.more1' : hz.thanks.length === 2 ? 'hz.more2' : 'hz.more3');
+  hzMe(`<p>${m}</p><div class="hz-card"><h4>${t('hz.myThanks')}</h4><ul class="hz-list">${hz.thanks.map(x => `<li>${hzCk}<span>${esc(x)}</span></li>`).join('')}</ul></div>`
+    + hzChips([[t('hz.one'), 'one'], [t('hz.fin'), 'who|today']]), d => d.classList.add('hz-tmsg'));
+}
+function hzWho(kind) {
+  hz.mode = 'who'; hz.kind = kind;
+  hzMe(`<p>${t('hz.who')}</p>` + hzChips([...data.groups.filter(g => !g.pending).map(g => [L(g.name), 'to|g:' + g.id]), kind === 'prayer' ? null : [t('hz.all'), 'to|public'], [t('hz.onlyMe'), 'to|private']]));
+}
+// save it the way the app's own writing sheet does (same post shape, so it syncs, shows in 매일 동행 / Daily Journey, and counts)
+function hzPost(kind, text, to, extra = {}) {
+  const vis = to === 'public' ? { scope: 'public' } : to === 'private' ? { scope: 'private' } : { scope: 'group', group: to.slice(2), groups: [to.slice(2)] };
+  const p = { id: 'p' + Date.now() + Math.random().toString(36).slice(2, 5), mine: true, ...vis, kind, text, date: today(), likes: 0, ...extra };
+  const from = (data.settings.myName || '').trim().slice(0, 30); if (from && vis.scope !== 'private') p.from = from;
+  data.posts.unshift(p); save();
+  return vis;
+}
+function hzSend(to) {
+  const kind = hz.kind || 'today', go = () => {
+    let vis;
+    if (kind === 'today') { vis = hzPost('today', hz.thanks.join('\n'), to); hz.thanks = []; }
+    else if (kind === 'prayer') vis = hzPost('prayer', hz.draft, to);
+    else vis = hzPost('meditation', hz.draft, to, { ref: hz.ref });
+    hz.draft = ''; hz.mode = 'idle';
+    const name = vis.scope === 'group' ? L(data.groups.find(g => g.id === vis.group)?.name) : t('hz.all');
+    const said = kind === 'prayer' ? t('hz.prayOk') : vis.scope === 'private' ? t('hz.kept') : t('hz.shared').replace('{w}', name);
+    hzMe(`<p>${esc(said)}</p>${vis.scope !== 'private' && CLOUD && !Cloud.on() ? `<p class="hz-hint">${t('hz.needLogin')}</p>` + hzChips([[t('hz.login'), '', 'wl-open']]) : ''}<p>${t('hz.see')}</p>` + hzChips([[t('hz.show'), 'feed'], [t('hz.later'), 'later']]));
+  };
+  if (to !== 'private' && !nameOk()) return needName(() => { close(); go(); });   // others will see it: the name, once
+  go();
+}
+
+/* 3) the community's day: hearts and "I prayed" use the app's own actions, so counts and the server stay in step */
+function hzFeedHtml() {
+  const ps = data.posts.filter(visible).filter(p => p.mine ? p.scope !== 'private' : (p.scope === 'public' && p.kind !== 'prayer') || data.groups.some(g => inGroup(p, g.id)))
+    .filter(p => p.date >= daysAgo(2)).sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 14);
+  if (!ps.length) return `<p class="hz-hint" style="margin:0">${t('hz.none')}</p>`;
+  return ps.map(p => {
+    const pr = p.kind === 'prayer', on = pr ? data.prayed.includes(p.id) : data.liked.includes(p.id);
+    return `<div class="hz-post"><div class="hz-who"><span>${esc(authorName(p))}</span><span>·</span><span>${esc(kindLabel(p))}</span><span>·</span><span>${esc(dayLabel(p.date))}</span></div>
+      <p>${esc(L(p.text))}</p>${p.prayer ? `<p class="hz-hint">${esc(p.prayer)}</p>` : ''}
+      ${p.mine ? '' : `<div class="hz-acts"><button class="hz-act${on ? ' on' : ''}" data-action="${pr ? 'pray' : 'like'}" data-id="${esc(p.id)}">${pr ? `<span>${on ? t('hz.prayed') : t('hz.iPray')}</span>` : `${icon('heart')}<span>${(p.likes || 0) + (on ? 1 : 0)}</span>`}</button></div>`}</div>`;
+  }).join('');
+}
+function hzFeed() {
+  hz.mode = 'idle';
+  hzMe(`<div class="hz-card"><h4>${t('hz.feedT')}</h4>${hzLive('feed' + Date.now(), hzFeedHtml)}</div><p style="margin-top:14px">${t('hz.end')}</p>`
+    + hzChips([[t('hz.again'), 'again'], [t('hz.contBtn'), 'cont'], [t('hz.prayAsk'), 'pray']]));
+}
+function hzGroups() {
+  const gs = data.groups.filter(g => !g.pending);
+  hzMe(`<div class="hz-card"><h4>${t('hz.groups')}</h4>${gs.length ? `<ul class="hz-list">${gs.map(g => `<li>${icon('people')}<span>${esc(L(g.name))}</span></li>`).join('')}</ul>` : `<p class="hz-hint" style="margin:0">${t('hz.noGroups')}</p>`}</div>`
+    + hzChips([...gs.slice(0, 3).map(g => [t('hz.invite').replace('{g}', L(g.name)), g.id, 'invite-group']), [t('hz.newGroup'), '', 'new-group'], [t('hz.code'), '', 'mc-code'], [t('hz.feedT'), 'feed']]));
+}
+function hzMeCard() {
+  const rt = (data.readDone || []).length;
+  hzMe(() => `<div class="hz-card"><h4>${t('hz.meT')}</h4>
+      <p class="hz-big">${esc(data.settings.myName || '')}</p>
+      <ul class="hz-list"><li>${hzCk}<span>${data.readDevo?.[today()] ? t('hz.todayOk') : t('hz.todayNo')}</span></li>
+      <li>${hzCk}<span>${t('hz.streak').replace('{n}', liveStreak())}</span></li><li>${hzCk}<span>${t('hz.rt').replace('{n}', rt)}</span></li></ul></div>`
+    + hzChips([[t('hz.name'), 'name'], [t('hz.tr'), 'tr'], [t('hz.groups'), 'groups'], [t('hz.settings'), '', 'settings'],
+      CLOUD && !Cloud.on() ? [t('hz.login'), '', 'wl-open'] : null, [t('hz.classic'), 'classic']]));
+}
+function hzName() {
+  showSheet({ title: t('nm.title'), body: `<form id="hz-nm" class="sheet-form"><input id="hz-nm-in" class="field" maxlength="30" autocomplete="name" value="${esc(data.settings.myName || '')}" placeholder="${esc(t('nm.ph'))}" required>
+    <button class="primary block" type="submit">${t('wl.next')}</button></form>` });
+  $('#hz-nm').addEventListener('submit', e => { e.preventDefault(); const n = $('#hz-nm-in').value.trim(); if (!n) return; setMyName(n); close(); toast(t('nm.saved')); });
+}
+function hzAsk(kind) {
+  hz.mode = kind; hz.draft = '';
+  if (kind === 'med') { hz.ref = todaysPassage(data.groups[0]?.id)?.ref; return hzMe(`<p>${esc(t('hz.medQ').replace('{r}', refText(hz.ref)))}</p>`, () => $('#hz-q')?.focus()); }
+  hzMe(`<p>${t('hz.prayQ')}</p>`, () => $('#hz-q')?.focus());
+}
+function hzAnswer(text) {
+  const s = text.toLowerCase();
+  if (hz.mode === 'thanks') return hzThanksLine(text);
+  if (hz.mode === 'pray') { hz.draft = text.slice(0, 1000); return hzWho('prayer'); }
+  if (hz.mode === 'med') { hz.draft = text.slice(0, 1500); hzMe(`<div class="hz-card"><h4>${t('hz.medMine')} · ${esc(refText(hz.ref))}</h4><p style="margin:0">${esc(hz.draft)}</p></div>`); return hzWho('meditation'); }
+  if (/이어|통독|continue|keep reading|seguir/.test(s)) return hzPassage('cont');
+  if (/말씀|성경|본문|passage|bible|verse|pasaje|biblia/.test(s)) return hzPassage('today');
+  if (/기도|pray|oración|orar/.test(s)) return hzAsk('pray');
+  if (/묵상|reflect|reflexi/.test(s)) return hzAsk('med');
+  if (/감사|thank|gracias|gratitud/.test(s)) { hz.mode = 'thanks'; hz.thanks = []; return hzMe(`<p>${t('hz.ask')}</p>`, () => $('#hz-q')?.focus()); }
+  if (/공동체|community|group|comunidad/.test(s)) return hzGroups();
+  if (/역본|translation|traducci/.test(s)) return trSheet();
+  if (/로그인|login|sign in|iniciar/.test(s)) return actions['wl-open']();
+  if (/설정|setting|ajuste/.test(s)) return actions.settings();
+  if (/^나$|기록|^me$|journey|camino/.test(s)) return hzMeCard();
+  hzMe(`<p>${t('hz.help')}</p>` + hzChips([[t('hz.again'), 'again'], [t('hz.contBtn'), 'cont'], [t('hz.moreThanks'), 'thanks'], [t('hz.prayAsk'), 'pray'], [t('hz.medAsk'), 'med'], [t('hz.groups'), 'groups']]));
+}
+actions.hz = raw => {
+  const [what, arg] = String(raw || '').split('|');
+  const b = document.activeElement?.closest?.('.hz-chips'); if (b && !['me', 'name', 'tr'].includes(what)) b.classList.add('used');
+  const label = { again: t('hz.again'), cont: t('hz.contBtn'), thanks: t('hz.moreThanks'), pray: t('hz.prayAsk'), med: t('hz.medAsk'), feed: t('hz.show'), groups: t('hz.groups'), later: t('hz.later'), one: t('hz.one'), me: t('hz.me') }[what];
+  if (what === 'to') hzYou(arg === 'public' ? t('hz.all') : arg === 'private' ? t('hz.onlyMe') : L(data.groups.find(g => 'g:' + g.id === arg)?.name)); else if (what === 'who') hzYou(t('hz.fin')); else if (label) hzYou(label);
+  if (what === 'again') return hzPassage('today');
+  if (what === 'cont') return hzPassage('cont');
+  if (what === 'thanks') { hz.mode = 'thanks'; hz.thanks = []; return hzMe(`<p>${t('hz.ask')}</p>`, () => $('#hz-q')?.focus()); }
+  if (what === 'one') { hz.mode = 'thanks'; return setTimeout(() => $('#hz-q')?.focus(), 50); }
+  if (what === 'who') return hzWho(arg || 'today');
+  if (what === 'to') return hzSend(arg);
+  if (what === 'pray') return hzAsk('pray');
+  if (what === 'med') return hzAsk('med');
+  if (what === 'feed') return hzFeed();
+  if (what === 'groups') return hzGroups();
+  if (what === 'later') { hz.mode = 'idle'; return hzMe(`<p>${t('hz.end')}</p>` + hzChips([[t('hz.again'), 'again'], [t('hz.contBtn'), 'cont'], [t('hz.prayAsk'), 'pray']])); }
+  if (what === 'me') return hzMeCard();
+  if (what === 'name') return hzName();
+  if (what === 'tr') return trSheet();
+  if (what === 'classic') { location.href = '/daily-bible/'; }
+};
+document.addEventListener('dt:signed-in', () => { if (CHAT && hz.built) setTimeout(() => hzMe(`<p>${t('hz.signedIn')}</p>`), 300); });
+
+// The opening: Hephzibah, then Isaiah 62:4. The whole thing the first time each day; after that only a moment.
+function hzOpening() {
+  const full = data.settings.hzOpened !== today();
+  const el = document.createElement('div'); el.className = 'hz-open' + (full ? '' : ' quick'); el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Hephzibah');
+  el.innerHTML = `<div class="hz-o"><div class="hz-omark">${lang() === 'ko' ? '헵시바' : 'Hephzibah'}</div>${lang() === 'ko' ? '<div class="hz-osub">Hephzibah</div>' : ''}<div class="hz-orule"></div>
+    ${full ? `<p class="hz-overse">${t('hz.verse')}</p><p class="hz-oref">${t('hz.ref')}</p>` : ''}</div>
+    ${full ? `<button class="hz-begin">${t('hz.begin')}</button>` : ''}<p class="hz-ofoot">© 2026 Daily Journey, Inc.</p>`;
+  document.body.appendChild(el);
+  const hide = () => { if (el.classList.contains('out')) return; el.classList.add('out'); data.settings.hzOpened = today(); save(true); setTimeout(() => el.remove(), 900); };
+  if (full) { el.querySelector('.hz-begin').addEventListener('click', hide); setTimeout(hide, 12000); }
+  else { el.addEventListener('click', hide); setTimeout(hide, 1600); }
+}
+
+
 render();
 // Widget / notification deep link: daily-thanks://write → #write opens the writing sheet straight away.
 (() => {
@@ -6954,14 +7233,14 @@ function doubleTap(el, x, y) {
 }
 // Invite link opened in the web app: #join?c=CODE&n=NAME
 if (CLOUD) { const back = Cloud.fromRedirect(); if (!back) Cloud.resume();
-  if (!back && !Cloud.on() && !/^#(join|friend|plan|m=|reply|pastor|v=)/.test(location.hash)) { let later = false; try { later = !!sessionStorage.getItem('wl-later'); } catch {} if (!later) { if (!data.settings.onboarded) welcomeSheet('', true); else setTimeout(() => { if (!Cloud.on() && sheet.hidden) welcomeSheet(); }, 2600); } } document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - (sync.last || 0) > 60e3) { sync.last = Date.now(); sync(); } }); }
+  if (!CHAT && !back && !Cloud.on() && !/^#(join|friend|plan|m=|reply|pastor|v=)/.test(location.hash)) { let later = false; try { later = !!sessionStorage.getItem('wl-later'); } catch {} if (!later) { if (!data.settings.onboarded) welcomeSheet('', true); else setTimeout(() => { if (!Cloud.on() && sheet.hidden) welcomeSheet(); }, 2600); } } document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - (sync.last || 0) > 60e3) { sync.last = Date.now(); sync(); } }); }
 // Reading: a drag that starts on the reader's top or bottom bar doesn't pull the page (iPhone rubber-band); only the verses scroll.
 document.addEventListener('touchmove', e => { if ((document.body.classList.contains('reading') && e.target.closest?.('.reader') && !e.target.closest('#reader-scroll')) || e.target.closest?.('.screen.fit')) e.preventDefault(); }, { passive: false });
 /* First steps after the first sign-in: today's passage (scroll; a faint arrow shows the way) → ✓ done →
    your name → "Welcome, name" → today's thanks → then the red dots on open / close show where they are. */
 document.addEventListener('dt:signed-in', () => {
   let flag = false; try { flag = !!localStorage.getItem('dt-onboard'); localStorage.removeItem('dt-onboard'); } catch {}
-  if (data.settings.onboarded || (!flag && data.settings.onboardStarted)) return;
+  if (CHAT || data.settings.onboarded || (!flag && data.settings.onboardStarted)) return;   // (Hephzibah: the chat itself is the first steps)
   data.settings.onboardStarted = true; data.settings.toured = true; save(true);
   setTimeout(onbPassage, 400);
 });
@@ -7066,7 +7345,7 @@ function onbDone() {
     const [b, c, v] = m.slice(1).map(Number); if (b >= 1 && b <= 66) setTimeout(() => openReader({ b, c, v }), 120); } }
 if (location.hash.startsWith('#reply')) { const q = new URLSearchParams(location.hash.split('?')[1] || ''); document.getElementById('splash')?.remove();
   setTimeout(() => { state.tyName = (q.get('to') || '').slice(0, 30); if (q.get('from') && !data.settings.myName) data.settings.myName = q.get('from').slice(0, 30); compose('thanks', null); }, 80); }
-if (BIBLE_MODE && !location.hash && data.settings.onboarded && !data.readDevo?.[today()]) goToday();
+if (BIBLE_MODE && !CHAT && !location.hash && data.settings.onboarded && !data.readDevo?.[today()]) goToday();
 if (BIBLE_MODE) setTimeout(trRefresh, data.settings.bibleTr && !TR_NAME[data.settings.bibleTr] ? 0 : 2500);   // newly added free translations show up in Settings
 if (location.hash.startsWith('#friend')) { const q = new URLSearchParams(location.hash.split('?')[1] || ''); document.getElementById('splash')?.remove(); setTimeout(() => friendLink(q), 80); }
 if (location.hash.startsWith('#join')) { const q = new URLSearchParams(location.hash.split('?')[1] || ''); document.getElementById('splash')?.remove(); setTimeout(() => joinGroup(q.get('c'), q.get('n'), q.get('k')), 80); }
@@ -7075,6 +7354,7 @@ if (location.hash.startsWith('#m=')) { const b64 = location.hash.slice(3); docum
 if (location.hash.startsWith('#plan')) { const q = new URLSearchParams(location.hash.split('?')[1] || ''); document.getElementById('splash')?.remove(); setTimeout(() => planJoin(q), 80); }
 if (location.hash === '#write') { document.getElementById('splash')?.remove(); setTimeout(() => compose('today', null), 50); }
 
+if (CHAT) { document.getElementById('splash')?.remove(); hzOpening(); }
 /* Splash second line follows the language: Korean gets its own words; the wordmark stays as it is.
    content.json "tagline" may be a list (all languages) or { ko: [...], en: [...] }. */
 (() => {
