@@ -2938,7 +2938,15 @@ const FLOAT = [
   { sc: '#feed-scroll', card: 'fv-card', rail: '.post-rail', ref: '.fv-ref' },
   { sc: '#reader-scroll', card: 'vs-page', rail: '.vs-rail', ref: '.vs-ref' }
 ];
-function fvRail() { paintHighlights(); FLOAT.forEach(floatSync); fitVerses(); }
+function fvRail() { paintHighlights(); if (CHAT) hzRefsDown(); FLOAT.forEach(floatSync); fitVerses(); }
+// Hephzibah: "오늘의 말씀 · 고린도후서 5:2" sits at the bottom from the start, lined up with the last icon (not under the verse first)
+function hzRefsDown() {
+  document.querySelectorAll('#feed-scroll .fv-card').forEach(card => {
+    const rail = card.querySelector('.post-rail'), ref = card.querySelector('.fv-ref'), inner = card.querySelector('.card-inner'); if (!rail || !ref || !inner || ref.dataset.down) return;
+    const cs = getComputedStyle(inner);
+    Object.assign(ref.style, { position: 'absolute', bottom: getComputedStyle(rail).bottom, left: cs.paddingLeft, right: '84px', margin: '0' }); ref.dataset.down = '1';
+  });
+}
 /* ---------------- 형광펜 ----------------
    Select words in a verse → pick a color. Each highlight keeps the day it was made: hover (or tap) it to see the date. */
 const HL_COLORS = ['yellow', 'green', 'blue', 'pink', 'violet'];
