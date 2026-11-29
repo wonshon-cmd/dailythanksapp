@@ -7376,7 +7376,7 @@ function hzWriteCard(kind) {
   const ph = kind === 'thanks' ? t('hz.pThanks') : kind === 'prayer' ? t('hz.pPray') : t('devo.ph2'), ic = { thanks: 'sun', prayer: 'pray', meditation: 'note' }[kind];
   const el = hzInsert(hzCard('hz-w-card', `<textarea class="fv-text hz-wi" rows="1" maxlength="1500" placeholder="${esc(ph)}" aria-label="${esc(ph)}" data-kind="${kind}"></textarea>
     <div class="hz-whos">${hzWhoRow(kind)}</div>
-    <p class="fv-ref"><b class="fv-lab">${icon(ic)}${esc(t({ thanks: 'hz.kThanks', prayer: 'hz.kPray', meditation: 'hz.kMed' }[kind]))}</b>${kind === 'meditation' && ref ? esc(refText(ref)) : ''}
+    <p class="fv-ref hz-foot">${kind === 'meditation' && ref ? esc(refText(ref)) : ''}
       <span class="hz-st" aria-live="polite"></span></p>`));
   setTimeout(() => el?.querySelector('textarea')?.focus({ preventScroll: true }), 450);
 }
@@ -7416,7 +7416,7 @@ async function hzOpenRef(r, card) {
 }
 function hzNoteCard() {
   hzInsert(hzCard('hz-note-card', `<input class="hz-nt" maxlength="80" placeholder="${esc(t('hz.noteT'))}"><textarea class="fv-text hz-wi hz-nb" rows="2" maxlength="20000" placeholder="${esc(t('hz.noteB'))}"></textarea>
-    <p class="fv-ref"><b class="fv-lab">${icon('note')}${esc(t('hz.note'))}</b>${esc(dayLabel(today()))}<span class="hz-st" aria-live="polite"></span></p>`));
+    <p class="fv-ref hz-foot">${esc(dayLabel(today()))}<span class="hz-st" aria-live="polite"></span></p>`));
 }
 function hzNoteSave(btn) {
   const card = btn.closest('.hz-inline'), title = card.querySelector('.hz-nt').value.trim(), body = card.querySelector('.hz-nb').value.trim(); if (!title && !body) return card.querySelector('.hz-nb').focus();
@@ -7473,7 +7473,7 @@ document.addEventListener('scroll', e => {
   const sc = e.target, cur = sc.children[Math.round(sc.scrollTop / Math.max(1, sc.clientHeight))];
   if (cur?.classList.contains('devo-end') && hzCommits().includes('thanks') && !hzDid('thanks') && !sc.querySelector('.hz-w-card') && !hz.autoThanks) {
     hz.autoThanks = true; setTimeout(() => { const ph = t('hz.pThanks'); cur.insertAdjacentHTML('afterend', hzCard('hz-w-card', `<textarea class="fv-text hz-wi" rows="1" maxlength="1500" placeholder="${esc(ph)}" aria-label="${esc(ph)}" data-kind="thanks"></textarea>
-      <div class="hz-whos">${hzWhoRow('thanks')}</div><p class="fv-ref"><b class="fv-lab">${icon('sun')}${esc(t('hz.kThanks'))}</b><span class="hz-st" aria-live="polite"></span></p>`)); }, 300);
+      <div class="hz-whos">${hzWhoRow('thanks')}</div><p class="fv-ref hz-foot"><span class="hz-st" aria-live="polite"></span></p>`)); }, 300);
   }
 }, true);
 
