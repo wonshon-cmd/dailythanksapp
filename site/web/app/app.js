@@ -7297,17 +7297,17 @@ actions.hz = raw => {
 };
 document.addEventListener('dt:signed-in', () => { if (CHAT && hz.built) setTimeout(hzRefresh, 300); });
 
-// The opening: Hephzibah, then Isaiah 62:4. The whole thing the first time each day; after that only a moment.
+// The opening: first Isaiah 62:4 alone, then the name Hephzibah (always in English), then into the app by itself.
+// The whole thing the first time each day; after that only the name, for a moment. A tap skips it.
 function hzOpening() {
   const full = data.settings.hzOpened !== today();
-  const el = document.createElement('div'); el.className = 'hz-open' + (full ? '' : ' quick'); el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Hephzibah');
-  el.innerHTML = `<div class="hz-o"><div class="hz-omark">${lang() === 'ko' ? '헵시바' : 'Hephzibah'}</div>${lang() === 'ko' ? '<div class="hz-osub">Hephzibah</div>' : ''}<div class="hz-orule"></div>
-    ${full ? `<p class="hz-overse">${t('hz.verse')}</p><p class="hz-oref">${t('hz.ref')}</p>` : ''}</div>
-    ${full ? `<button class="hz-begin">${t('hz.begin')}</button>` : ''}<p class="hz-ofoot">© 2026 Daily Journey, Inc.</p>`;
+  const el = document.createElement('div'); el.className = 'hz-open' + (full ? ' full' : ' quick'); el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Hephzibah');
+  el.innerHTML = `${full ? `<div class="hz-o1"><p class="hz-overse">${t('hz.verse')}</p><p class="hz-oref">${t('hz.ref')}</p></div>` : ''}
+    <div class="hz-o2"><div class="hz-omark">Hephzibah</div></div><p class="hz-ofoot">© 2026 Daily Journey, Inc.</p>`;
   document.body.appendChild(el);
   const hide = () => { if (el.classList.contains('out')) return; el.classList.add('out'); data.settings.hzOpened = today(); save(true); setTimeout(() => el.remove(), 900); };
-  if (full) { el.querySelector('.hz-begin').addEventListener('click', hide); setTimeout(hide, 12000); }
-  else { el.addEventListener('click', hide); setTimeout(hide, 1600); }
+  el.addEventListener('click', hide);
+  setTimeout(hide, full ? 7200 : 1700);
 }
 
 
