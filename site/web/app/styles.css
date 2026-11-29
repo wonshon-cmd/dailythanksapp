@@ -2326,3 +2326,5 @@ body.hz .dm-card .fv-ref, body.hz .hz-w-card .hz-foot { cursor: pointer; }
 body.hz .imm-streak .imm-new { cursor: pointer; }
 .hz-newbar { position: absolute; left: 40px; right: 40px; top: calc(var(--safe-top, 0px) + 100px); height: 2px; background: #F1F1EF; z-index: 6; border-radius: 2px; }
 .hz-newbar i { display: block; height: 100%; width: 0; background: #C2C5C7; border-radius: 2px; transition: width .4s ease; }
+/* Hephzibah: the verse sits a little higher on the screen (centered over a taller bottom space) */
+body.hz .fv-card .card-inner { padding-bottom: calc(var(--safe-bottom, 0px) + 32vh); }
