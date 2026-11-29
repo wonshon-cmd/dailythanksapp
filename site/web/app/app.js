@@ -7316,7 +7316,7 @@ actions.hz = raw => {
   if (what === 'ref') { const p = raw.split('|').map(Number); return hzOpenRef({ b: p[1], c: p[2], v: p[3], v2: p[4] }, hz.lastBtn?.closest('.hz-inline')); }
   if (what === 'save') return hzSave(a);
   if (what === 'feed') return hzFeedPanel();
-  if (what === 'me') return state.immersive && $('#feed-scroll') ? hzMeCardInline() : hzMePanel();
+  if (what === 'me') { if (state.immersive && $('#feed-scroll')) return document.querySelector('.hz-me-card') ? hzFold() : hzMeCardInline(); return $('#hz-panel') ? $('#hz-panel').remove() : hzMePanel(); }   // Me again closes it
   if (what === 'x') return $('#hz-panel')?.remove();
   if (what === 'nextch') { if (hz.kind === 'cont') hzLoad('cont'); return; }
   if (what === 'reload') return hzLoad(hz.kind || 'today');
