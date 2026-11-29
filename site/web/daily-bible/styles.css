@@ -2247,3 +2247,8 @@ body.hz .hz-full .hz-vbar { left: 30px; right: 26px; }
 .hz-open.full .hz-omark { animation: hz-rise 1.3s cubic-bezier(.2,.7,.2,1) 4.6s forwards; }
 .hz-open.quick .hz-omark { animation: hz-rise .7s ease 0s forwards; }
 .hz-open.full .hz-ofoot { animation-delay: 4.8s; } .hz-open.quick .hz-ofoot { animation-delay: .2s; }
+/* /hephzibah/korean/ and /english/: the name first, then Isaiah 62:4 */
+.hz-open.full.lf .hz-omark { opacity: 1; transform: none; animation: none; }
+.hz-open.full.lf .hz-o2 { opacity: 0; animation: hz-o1 3.6s ease .3s forwards; }
+.hz-open.full.lf .hz-o1 { opacity: 0; animation: hz-fade 1.4s ease 4.1s forwards; }
+.hz-open.full.lf .hz-ofoot { animation-delay: .6s; }
