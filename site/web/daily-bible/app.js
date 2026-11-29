@@ -7313,7 +7313,7 @@ actions.hz = raw => {
   if (what === 'to') { const pick = raw.slice(3);
     if (pick.startsWith('g:')) { const set = new Set(hzGids(hz.to)), id = pick.slice(2); set.has(id) ? set.delete(id) : set.add(id); hz.to = set.size ? 'g:' + [...set].join(',') : 'private'; } else hz.to = pick; const w = $('#hz-whos'); if (w && hz.whoBtns) w.innerHTML = hz.whoBtns();
     document.querySelectorAll('.hz-inline .hz-whos').forEach(x => { const c = x.closest('.hz-inline'), k = c.querySelector('[data-kind]')?.dataset.kind || 'thanks'; x.innerHTML = hzWhoRow(k); c.dataset.to = hz.to; if (c.querySelector('textarea')?.value.trim()) hzAutoSave(c, true); }); return; }
-  if (what === 'pick') return a === 'look' ? hzLookCard() : a === 'note' ? hzNoteCard() : a === 'group' ? hzGroupGo() : hzWriteCard(a);
+  if (what === 'pick') { a === 'look' ? hzLookCard() : a === 'note' ? hzNoteCard() : a === 'group' ? hzGroupGo() : hzWriteCard(a); document.querySelectorAll('.hz-choose').forEach(x => x.remove()); return hzPlusIcon(false); }   // picked: the choices fold away, + is + again
   if (what === 'isave') return hzInlineSave(a, hz.lastBtn);
   if (what === 'nsave') return hzNoteSave(hz.lastBtn);
   if (what === 'book') return hzBook(+a, hz.lastBtn);
@@ -7347,7 +7347,7 @@ function hzImm() {   // after the main app draws the full screen: the name, size
   const tr = document.querySelector('.imm-tr');
   if (tr) { tr.querySelector('.imm-lang')?.remove(); if (!tr.querySelector('.imm-me')) tr.insertAdjacentHTML('beforeend', `<button class="imm-me" data-action="hz" data-id="me" aria-label="${esc(t('hz.me'))}">${icon('user')}</button>`); }
   document.querySelector('.imm-plus')?.classList.toggle('due', hzCommits().some(k => !hzDid(k)));
-  { const open = !!document.querySelector('.hz-inline'); if (open !== !!hz.plusOpen || !open) hzPlusIcon(open); }
+  { const open = !!document.querySelector('.hz-choose, .hz-me-card'); if (open !== !!hz.plusOpen || !open) hzPlusIcon(open); }   // − only while the choices (or Me) are open
 }
 const djWrite = actions['bible-write'];
 actions['bible-write'] = () => CHAT ? hzPlus() : djWrite();
