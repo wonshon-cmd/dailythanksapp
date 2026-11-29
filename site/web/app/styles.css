@@ -2324,7 +2324,7 @@ body.hz:has(.hz-me-card) .imm-me svg { stroke: var(--ink); }
 body.hz .dm-card .fv-ref, body.hz .hz-w-card .hz-foot { cursor: pointer; }
 body.hz .imm-streak .imm-new { cursor: pointer; }
 /* Hephzibah: the verse sits a little higher on the screen (centered over a taller bottom space) */
-body.hz .fv-card .card-inner { padding-bottom: calc(var(--safe-bottom, 0px) + 32vh); }
+body.hz .fv-card .card-inner { padding-bottom: calc(var(--safe-bottom, 0px) + 16vh); }
 /* Hephzibah: "N명에게 닿았어요" on the same line as the author, at the right end of the text, with a little light */
 body.hz .post.imm .imm-by { display: flex; align-items: center; flex-wrap: wrap; column-gap: 0; }
 body.hz .post.imm .imm-by .sample-tag { margin-right: 8px; }
