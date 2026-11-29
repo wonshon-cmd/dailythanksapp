@@ -2322,10 +2322,7 @@ body.hz:has(.hz-me-card) .imm-me svg { stroke: var(--ink); }
 .hz-range button.on { color: var(--ink); background: #F4F4F2; }
 .hz-range button.end { background: #EAEAE7; font-weight: 500; }
 body.hz .dm-card .fv-ref, body.hz .hz-w-card .hz-foot { cursor: pointer; }
-/* 새 글: a thin line at the top while going through the new posts */
 body.hz .imm-streak .imm-new { cursor: pointer; }
-.hz-newbar { position: absolute; left: 40px; right: 40px; top: calc(var(--safe-top, 0px) + 100px); height: 2px; background: #F1F1EF; z-index: 6; border-radius: 2px; }
-.hz-newbar i { display: block; height: 100%; width: 0; background: #C2C5C7; border-radius: 2px; transition: width .4s ease; }
 /* Hephzibah: the verse sits a little higher on the screen (centered over a taller bottom space) */
 body.hz .fv-card .card-inner { padding-bottom: calc(var(--safe-bottom, 0px) + 32vh); }
 /* Hephzibah: "N명에게 닿았어요" on the same line as the author, at the right end of the text, with a little light */
