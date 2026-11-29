@@ -2164,3 +2164,27 @@ html[lang="ko"] .hz-overse { font: 300 17px/1.9 'Noto Serif KR', 'Noto Sans KR',
 @keyframes hz-rise { to { opacity: 1; transform: none; } } @keyframes hz-fade { to { opacity: 1; } } @keyframes hz-draw { to { width: 44px; } }
 @media (prefers-reduced-motion: reduce) { .hz-open *, .hz-m { animation-duration: .01s !important; animation-delay: 0s !important; } }
 body.hz .hz-box textarea { min-height: 36px !important; height: 36px; max-height: 132px; width: auto; box-shadow: none; border-radius: 0; margin: 0; }
+/* Hephzibah: no color behind the choices, no boxes around cards — just words on white */
+body.hz .hz-chips { gap: 4px 18px; margin-top: 10px; }
+body.hz .hz-chips button { background: none; padding: 6px 0; border-radius: 0; color: var(--ink); font-weight: 400; }
+body.hz .hz-chips button:active { background: none; color: var(--faint); }
+body.hz .hz-card { border: 0; border-radius: 0; padding: 4px 0 0; }
+body.hz .hz-verse { border: 0; border-radius: 0; }
+body.hz .hz-slide { padding: 18px 2px 40px; }
+body.hz .hz-vbar { left: 2px; right: 2px; }
+body.hz .hz-act { background: none; padding: 4px 0; }
+/* Hephzibah top: the name, the language and Me, all very faint */
+body.hz .hz-mark { color: #C2C5C7; }
+body.hz .hz-pill { background: none; padding: 6px 0 6px 12px; color: #C2C5C7; }
+/* Hephzibah, barely anything: icon + a word for each choice, my words on the right without a bubble, no lines */
+body.hz .hz-pill svg { width: 19px; height: 19px; stroke: #C2C5C7; fill: none; stroke-width: 1.5; }
+body.hz .hz-pill { padding: 6px 0 6px 14px; }
+body.hz .hz-chips { gap: 2px 20px; }
+body.hz .hz-chips button { display: inline-flex; align-items: center; gap: 6px; color: var(--sub); font-size: 14px; }
+body.hz .hz-chips button svg { width: 15px; height: 15px; stroke: var(--faint); fill: none; stroke-width: 1.6; flex: none; }
+body.hz .hz-u span { background: none; padding: 2px 0; color: var(--sub); border-radius: 0; }
+body.hz .hz-post { border-top: 0; padding: 10px 0; }
+body.hz .hz-who { font-size: 12px; color: #B4B8BA; }
+body.hz .hz-m { margin-bottom: 20px; }
+body.hz .hz-send { background: none; }
+body.hz .hz-send svg { stroke: var(--faint); }
