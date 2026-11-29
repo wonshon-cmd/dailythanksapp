@@ -4504,7 +4504,7 @@ function hideNudge() {
 }
 
 function render(keepIndex) {
-  if (CHAT) { document.body.classList.add('hz');
+  if (CHAT) { document.body.classList.add('hz'); document.body.classList.toggle('hz-left', hzHand() === 'left');
     if (!data.settings.hzSetup) { state.immersive = false; $('#app').classList.remove('immersive'); renderChat(); document.dispatchEvent(new CustomEvent('dt:render', { detail: { tab: 'chat' } })); return; }
     state.immersive = true; state.tab = 'feed'; }   // Hephzibah: Daily Journey's own full-screen Word, with everything inside it
   $('#app').classList.toggle('immersive', state.immersive);
@@ -7174,7 +7174,12 @@ const HZ_COMMIT = [['read', 'hz.cRead', 'book'], ['thanks', 'hz.cThanks', 'sun']
 const hzCommits = () => Array.isArray(data.settings.hzCommit) ? data.settings.hzCommit : ['read', 'thanks'];
 const hzDid = k => k === 'read' ? !!(data.readDevo?.[today()] || (data.readLog && Object.values(data.readLog).includes(today())))
   : data.posts.some(p => p.mine && p.date === today() && (k === 'thanks' ? ['today', 'thanks', 'ahead'].includes(p.kind) : p.kind === k));
-const HZ_STEPS = ['lang', 'tr', 'plan', 'commit', 'name'].filter(x => !(x === 'lang' && window.DT_LANG));
+Object.assign(STR.ko, { 'hz.qHand': "주로 쓰는 손", 'hz.right': "오른손", 'hz.left': "왼손" });
+Object.assign(STR.en, { 'hz.qHand': "Your hand", 'hz.right': "Right hand", 'hz.left': "Left hand" });
+Object.assign(STR.es, { 'hz.qHand': "Tu mano", 'hz.right': "Mano derecha", 'hz.left': "Mano izquierda" });
+// right- or left-handed: the +, the choices and the heart / save / share sit on the thumb's side
+const hzHand = () => data.settings.hzHand === 'left' ? 'left' : 'right';
+const HZ_STEPS = ['lang', 'tr', 'plan', 'commit', 'hand', 'name'].filter(x => !(x === 'lang' && window.DT_LANG));
 function hzSetup() {   // one page going down: language → translation → reading → commitment → name; a choice glides to the next
   hz.built = false; hz.step = hz.step || HZ_STEPS[0];
   const opt = (label, id, on) => `<button class="hz-opt${on ? ' on' : ''}" data-action="hz" data-id="set|${id}">${esc(label)}${on ? hzCk : ''}</button>`;
@@ -7186,9 +7191,10 @@ function hzSetup() {   // one page going down: language → translation → read
       body = opt(t('hz.pToday'), 'plan|today', (data.settings.hzPlan || 'today') === 'today') + (resume ? opt(t('hz.pResume').replace('{r}', refText({ b: r.b, c: r.c })), 'plan|cont', data.settings.hzPlan === 'cont') : '') + opt(t('hz.pCont'), 'plan|start', false); }
     if (st === 'commit') body = HZ_COMMIT.map(([id, l]) => `<button class="hz-opt${hzCommits().includes(id) ? ' on' : ''}" data-action="hz" data-id="set|commit|${id}">${esc(t(l))}${hzCommits().includes(id) ? hzCk : ''}</button>`).join('')
       + `<button class="hz-opt go" data-action="hz" data-id="set|commitok">${t('hz.next')}</button>`;
+    if (st === 'hand') body = opt(t('hz.right'), 'hand|right', hzHand() === 'right') + opt(t('hz.left'), 'hand|left', hzHand() === 'left');
     if (st === 'name') body = `<form id="hz-nf" class="hz-nf"><input id="hz-nin" class="hz-nin" maxlength="30" autocomplete="name" value="${esc(data.settings.myName || '')}" placeholder="${esc(t('hz.qName'))}">
       <button class="hz-opt go" type="submit">${t('hz.go')}</button><button class="hz-skip" type="button" data-action="hz" data-id="set|done">${t('hz.skip')}</button></form>`;
-    return `<section class="hz-sec" data-st="${st}"><p class="hz-q">${t({ lang: 'hz.qLang', tr: 'hz.qTr', plan: 'hz.qPlan', commit: 'hz.qCommit', name: 'hz.qName' }[st])}</p><div class="hz-opts">${body}</div></section>`;
+    return `<section class="hz-sec" data-st="${st}"><p class="hz-q">${t({ lang: 'hz.qLang', tr: 'hz.qTr', plan: 'hz.qPlan', commit: 'hz.qCommit', hand: 'hz.qHand', name: 'hz.qName' }[st])}</p><div class="hz-opts">${body}</div></section>`;
   };
   main.innerHTML = `<div class="hz-sreel" id="hz-sreel">${HZ_STEPS.map(sec).join('')}</div>`;
   const reel = $('#hz-sreel'), at = st => reel.querySelector(`[data-st="${st}"]`);
@@ -7207,6 +7213,7 @@ function hzSet(kind, v) {
   if (kind === 'lang') { next(); return lang() === v ? render() : setLang(v); }
   if (kind === 'tr') { if (TR_NAME[v]) { data.settings.bibleTr = v; data.settings.trLang = lang(); } next(); save(true); return render(); }
   if (kind === 'commit') { const c = new Set(hzCommits()); c.has(v) ? c.delete(v) : c.add(v); data.settings.hzCommit = HZ_COMMIT.map(x => x[0]).filter(k => c.has(k)); save(true); hz.from = hz.step; return render(); }
+  if (kind === 'hand') { data.settings.hzHand = v; document.body.classList.toggle('hz-left', v === 'left'); next(); save(true); return render(); }
   if (kind === 'commitok') { if (!Array.isArray(data.settings.hzCommit)) data.settings.hzCommit = hzCommits(); next(); save(true); return render(); }
   if (kind === 'plan') { if (v === 'start') { data.reading = { b: 1, c: 1, v: 1 }; v = 'cont'; } data.settings.hzPlan = v; next(); save(true); return render(); }
 }
@@ -7308,6 +7315,7 @@ actions.hz = raw => {
   if (what === 'name') return hzName();
   if (what === 'tr') return trSheet();
   if (what === 'recommit') { $('#hz-panel')?.remove(); data.settings.hzSetup = false; hz.step = 'commit'; hz.built = false; return render(); }
+  if (what === 'hand') { data.settings.hzHand = hzHand() === 'right' ? 'left' : 'right'; save(true); document.body.classList.toggle('hz-left', hzHand() === 'left'); toast(t('hz.' + hzHand())); return render(); }
   if (what === 'redo') { data.settings.hzSetup = false; hz.step = HZ_STEPS[0]; hz.built = false; return render(); }
   if (what === 'classic') location.href = '/daily-bible/';
 };
@@ -7354,7 +7362,7 @@ function hzWriteCard(kind) {
   if (kind === 'meditation') { const dm = document.querySelector('.dm-card'); if (dm) { $('#feed-scroll').scrollTo({ top: dm.offsetTop, behavior: 'smooth' }); setTimeout(() => dm.querySelector('textarea')?.focus(), 500); return; } }
   const ref = todaysPassage(data.groups[0]?.id)?.ref;
   const ph = kind === 'thanks' ? t('hz.pThanks') : kind === 'prayer' ? t('hz.pPray') : t('devo.ph2'), ic = { thanks: 'sun', prayer: 'pray', meditation: 'note' }[kind];
-  const el = hzInsert(hzCard('hz-w-card', `<textarea class="fv-text hz-wi" rows="4" maxlength="1500" placeholder="${esc(ph)}" aria-label="${esc(ph)}" data-kind="${kind}"></textarea>
+  const el = hzInsert(hzCard('hz-w-card', `<textarea class="fv-text hz-wi" rows="1" maxlength="1500" placeholder="${esc(ph)}" aria-label="${esc(ph)}" data-kind="${kind}"></textarea>
     <div class="hz-whos">${hzWhoRow(kind)}</div>
     <p class="fv-ref"><b class="fv-lab">${icon(ic)}${esc(t({ thanks: 'hz.kThanks', prayer: 'hz.kPray', meditation: 'hz.kMed' }[kind]))}</b>${kind === 'meditation' && ref ? esc(refText(ref)) : ''}
       <button class="hz-wok" data-action="hz" data-id="isave|${kind}" aria-label="${esc(t('save'))}">${icon('check')}</button></p>`));
@@ -7369,10 +7377,10 @@ function hzInlineSave(kind, btn) {
 }
 // find a passage: type a few letters → the books; a book → its chapters; or a whole reference (고린도후서 4:11-18) and Enter
 function hzLookCard() {
-  const el = hzInsert(hzCard('hz-look-card', `<input class="hz-look" type="text" enterkeyhint="go" autocomplete="off" placeholder="${esc(t('hz.lookPh'))}" aria-label="${esc(t('hz.look'))}"><div class="hz-sugg"></div>`));
+  const el = hzInsert(hzCard('hz-look-card', `<p class="hz-echo" aria-hidden="true"></p><div class="hz-sugg"></div><input class="hz-look" type="text" enterkeyhint="go" autocomplete="off" placeholder="${esc(t('hz.lookPh'))}" aria-label="${esc(t('hz.look'))}">`));
   const inp = el?.querySelector('.hz-look'); if (!inp) return;
   setTimeout(() => inp.focus({ preventScroll: true }), 450);
-  inp.addEventListener('input', () => hzSuggest(el));
+  inp.addEventListener('input', () => { el.querySelector('.hz-echo').textContent = inp.value; hzSuggest(el); });
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const r = parseRef(inp.value); if (r) hzOpenRef(r, el); } });
 }
 function hzSuggest(card) {
@@ -7383,7 +7391,7 @@ function hzSuggest(card) {
     + books.map(b => `<button class="hz-sg" data-action="hz" data-id="book|${b}">${esc(bookName(b))}</button>`).join('');
 }
 function hzBook(b, btn) {
-  const card = btn.closest('.hz-inline'), inp = card.querySelector('.hz-look'); inp.value = bookName(b) + ' ';
+  const card = btn.closest('.hz-inline'), inp = card.querySelector('.hz-look'); inp.value = bookName(b) + ' '; card.querySelector('.hz-echo').textContent = inp.value;
   card.querySelector('.hz-sugg').innerHTML = `<div class="hz-chs">${Array.from({ length: BOOKS[b - 1][4] }, (_, i) => `<button data-action="hz" data-id="ref|${b}|${i + 1}|0|0">${i + 1}</button>`).join('')}</div>`;
 }
 async function hzOpenRef(r, card) {
@@ -7395,7 +7403,7 @@ async function hzOpenRef(r, card) {
   const first = card.nextElementSibling; sc.scrollTo({ top: first.offsetTop, behavior: 'smooth' }); setTimeout(fvRail, 60);
 }
 function hzNoteCard() {
-  hzInsert(hzCard('hz-note-card', `<input class="hz-nt" maxlength="80" placeholder="${esc(t('hz.noteT'))}"><textarea class="fv-text hz-wi hz-nb" rows="5" maxlength="20000" placeholder="${esc(t('hz.noteB'))}"></textarea>
+  hzInsert(hzCard('hz-note-card', `<input class="hz-nt" maxlength="80" placeholder="${esc(t('hz.noteT'))}"><textarea class="fv-text hz-wi hz-nb" rows="2" maxlength="20000" placeholder="${esc(t('hz.noteB'))}"></textarea>
     <p class="fv-ref"><b class="fv-lab">${icon('note')}${esc(t('hz.note'))}</b>${esc(dayLabel(today()))}<button class="hz-wok" data-action="hz" data-id="nsave" aria-label="${esc(t('save'))}">${icon('check')}</button></p>`));
 }
 function hzNoteSave(btn) {
@@ -7415,7 +7423,7 @@ function hzMeCardInline() {
     <ul class="hz-list hz-commit">${hzCommits().map(k => { const c = HZ_COMMIT.find(x => x[0] === k); return `<li class="${hzDid(k) ? 'ok' : ''}">${hzDid(k) ? hzCk : icon(c[2])}<span>${esc(t(c[1]))}</span></li>`; }).join('')}
       <li>${hzCk}<span>${t('hz.streak').replace('{n}', liveStreak())}</span></li><li>${hzCk}<span>${t('hz.rt').replace('{n}', (data.readDone || []).length)}</span></li></ul>
     <div class="hz-row">${[row(t('hz.tr'), 'tr', 'hz', 'languages'), window.DT_LANG ? '' : row(t('hz.lang'), '', 'lang-menu', 'globe'), row(t('hz.settings'), '', 'settings', 'settings'),
-      CLOUD && !Cloud.on() ? row(t('hz.login'), '', 'wl-open', 'user') : '', row(t('hz.qCommit'), 'recommit', 'hz', 'check'), row(t('hz.redo'), 'redo', 'hz', 'reset'), row(t('hz.classic'), 'classic', 'hz', 'maximize')].join('')}</div>`));
+      CLOUD && !Cloud.on() ? row(t('hz.login'), '', 'wl-open', 'user') : '', row(t('hz.qCommit'), 'recommit', 'hz', 'check'), row(t(hzHand() === 'right' ? 'hz.left' : 'hz.right'), 'hand', 'hz', 'chevrons'), row(t('hz.redo'), 'redo', 'hz', 'reset'), row(t('hz.classic'), 'classic', 'hz', 'maximize')].join('')}</div>`));
 }
 // writing boxes grow like the 묵상 one; after today's passage, the thanks card comes by itself if I committed to it
 document.addEventListener('input', e => { if (e.target.matches?.('.hz-wi')) dmGrow(e.target); });
@@ -7423,7 +7431,7 @@ document.addEventListener('scroll', e => {
   if (!CHAT || e.target.id !== 'feed-scroll') return;
   const sc = e.target, cur = sc.children[Math.round(sc.scrollTop / Math.max(1, sc.clientHeight))];
   if (cur?.classList.contains('devo-end') && hzCommits().includes('thanks') && !hzDid('thanks') && !sc.querySelector('.hz-w-card') && !hz.autoThanks) {
-    hz.autoThanks = true; setTimeout(() => { const ph = t('hz.pThanks'); cur.insertAdjacentHTML('afterend', hzCard('hz-w-card', `<textarea class="fv-text hz-wi" rows="4" maxlength="1500" placeholder="${esc(ph)}" aria-label="${esc(ph)}" data-kind="thanks"></textarea>
+    hz.autoThanks = true; setTimeout(() => { const ph = t('hz.pThanks'); cur.insertAdjacentHTML('afterend', hzCard('hz-w-card', `<textarea class="fv-text hz-wi" rows="1" maxlength="1500" placeholder="${esc(ph)}" aria-label="${esc(ph)}" data-kind="thanks"></textarea>
       <div class="hz-whos">${hzWhoRow('thanks')}</div><p class="fv-ref"><b class="fv-lab">${icon('sun')}${esc(t('hz.kThanks'))}</b><button class="hz-wok" data-action="hz" data-id="isave|thanks" aria-label="${esc(t('save'))}">${icon('check')}</button></p>`)); }, 300);
   }
 }, true);

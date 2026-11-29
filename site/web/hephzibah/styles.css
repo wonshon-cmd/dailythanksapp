@@ -2288,3 +2288,25 @@ html:is([lang="en"], [lang="es"]) .hz-look { font: 400 25px var(--serif); }
 .hz-open.full.lf .hz-omark { opacity: 1; transform: none; animation: none; }
 .hz-open.full.lf .hz-o1 { opacity: 0; animation: hz-fade 2s ease 5.4s forwards; }
 .hz-open.full.lf .hz-ofoot { animation-delay: .8s; }
+/* thumb reach: choices, the search box and the writing controls sit low; what I write or look for shows in the middle */
+body.hz .hz-inline .card-inner { height: 100%; box-sizing: border-box; padding-top: 24px; padding-bottom: calc(112px + var(--safe-bottom)); justify-content: flex-end; }
+body.hz .hz-choose .hz-opts { margin-top: auto; }
+body.hz .hz-w-card .hz-wi, body.hz .hz-note-card .hz-nb { margin: auto 0; max-height: 46cqh; }
+body.hz .hz-note-card .hz-nt { margin-top: 12cqh; }
+body.hz .hz-look-card .hz-echo { margin: auto 0; min-height: 1.4em; font: 300 30px/1.4 var(--sans); color: var(--ink); word-break: keep-all; }
+html:is([lang="en"], [lang="es"]) body.hz .hz-look-card .hz-echo { font: 400 32px/1.3 var(--serif); }
+body.hz .hz-look-card .hz-sugg { min-height: 0; margin: 0 0 12px; }
+body.hz .hz-look-card .hz-look { font-size: 17px; padding: 8px 0; }
+body.hz .hz-me-card .card-inner { justify-content: flex-end; }
+/* right hand (default): choices line up on the right, near the + */
+body.hz:not(.hz-left) .hz-inline .hz-opt { flex-direction: row-reverse; justify-content: flex-start; text-align: right; }
+body.hz:not(.hz-left) .hz-inline .hz-whos, body.hz:not(.hz-left) .hz-inline .hz-row, body.hz:not(.hz-left) .hz-look-card .hz-sugg { justify-content: flex-end; }
+body.hz:not(.hz-left) .hz-look-card .hz-look { text-align: right; }
+/* left hand: + and heart / save / share move to the left */
+body.hz.hz-left .imm-plus { right: auto; left: 24px; }
+body.hz.hz-left .post-rail { right: auto; left: 26px; }
+body.hz.hz-left .post.imm .post-body { padding-left: 72px; padding-right: 40px; }
+body.hz.hz-left .fv-card .card-inner { padding-left: 72px; padding-right: 40px; }
+body.hz.hz-left .hz-inline .hz-wok { margin-left: 0; margin-right: auto; order: -1; }
+body.hz .hz-w-card .hz-wi, body.hz .hz-note-card .hz-nb { margin: auto 0 14cqh; }
+body.hz .hz-look-card .hz-echo { margin: auto 0 16cqh; }
