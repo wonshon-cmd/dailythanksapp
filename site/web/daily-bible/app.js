@@ -1037,7 +1037,7 @@ Object.assign(STR.ko, { 'pl.with': "누구와 함께 할까요?" }); Object.assi
 Object.assign(STR.ko, { 'sn.edit': "수정하기", 'sn.saveEdit': "저장", 'sn.edited': "수정했어요.", 'tr.hint': "‘받기’를 누르면 인터넷 없이도 읽을 수 있게 저장해요." });
 Object.assign(STR.en, { 'sn.edit': "Edit", 'sn.saveEdit': "Save", 'sn.edited': "Saved.", 'tr.hint': "‘Download’ saves it for reading offline." });
 Object.assign(STR.es, { 'sn.edit': "Editar", 'sn.saveEdit': "Guardar", 'sn.edited': "Guardado.", 'tr.hint': "‘Descargar’ la guarda para leer sin conexión." });
-Object.assign(STR.ko, { 'hz.less': '접기' }); Object.assign(STR.en, { 'hz.less': 'Less' }); Object.assign(STR.es, { 'hz.less': 'Menos' });
+Object.assign(STR.ko, { 'hz.less': '접기', 'hz.reach': '{n}명에게' }); Object.assign(STR.en, { 'hz.less': 'Less', 'hz.reach': 'to {n}' }); Object.assign(STR.es, { 'hz.less': 'Menos', 'hz.reach': 'a {n}' });
 Object.assign(STR.ko, { 'dm.done': "오늘의 묵상", 'dm.saving': "저장 중…", 'dm.saved2': "저장됨" }); Object.assign(STR.en, { 'dm.done': "Today’s reflection", 'dm.saving': "Saving…", 'dm.saved2': "Saved" }); Object.assign(STR.es, { 'dm.done': "Reflexión de hoy", 'dm.saving': "Guardando…", 'dm.saved2': "Guardado" });
 Object.assign(STR.ko, { 'cl.tooManyTries': "코드를 여러 번 잘못 넣었어요. 15분 뒤에 다시 해 주세요." }); Object.assign(STR.en, { 'cl.tooManyTries': "Too many wrong codes. Please try again in 15 minutes." }); Object.assign(STR.es, { 'cl.tooManyTries': "Demasiados códigos incorrectos. Inténtalo de nuevo en 15 minutos." });
 Object.assign(STR.ko, { 'at.open': "이 장 읽기 ↗" }); Object.assign(STR.en, { 'at.open': "Read this chapter ↗" }); Object.assign(STR.es, { 'at.open': "Leer este capítulo ↗" });
@@ -4470,7 +4470,7 @@ function renderImmersive(keepIndex = 0) {
     const fp = it.firstPr, fpg = fp ? (data.groups.find(g => inGroup(p, g.id))?.name) : null, fpLast = fp && fp.i === fp.n;
     return `<article class="post imm${protectedPost(p) ? ' protected' : ''}${p.mine ? ' mine' : ''}" data-post="${esc(p.id)}"${fp ? ' data-firstpr="1"' : ''}>
       <div class="post-body"><p class="post-text ${textClass(text)}">${esc(text)}</p>${readMore(p, text)}
-        <p class="imm-by">${isSample(p) ? `<span class="sample-tag">${t('cl.sample')}</span>` : ''}<span class="imm-who">${esc(authorName(p))} · ${prayerMode ? esc(p.scope === 'group' ? groupNames(p) : dayLabel(p.date)) : groupMode ? esc(p.kind === 'ahead' ? t('kind.aheadShort') : p.kind && p.kind !== 'today' ? kindLabel(p) : dayLabel(p.date)) : esc([p.scope === 'group' ? groupNames(p) : '', kindShort(p)].filter(Boolean).join(' · '))}</span>${BIBLE_MODE && p.mine && reachOf(p) ? `<span class="imm-reach">${CHAT ? '<span class="glow-dot">' + glow(0, .55) + '</span>' : ''}${esc(t('inf.people').replace('{n}', reachOf(p)))}</span>` : ''}${isTop(p) ? ` <span class="top-mark">${icon('sparkle')}${t('top.badge')}</span>` : ''}</p></div>
+        <p class="imm-by">${isSample(p) ? `<span class="sample-tag">${t('cl.sample')}</span>` : ''}<span class="imm-who">${esc(authorName(p))} · ${prayerMode ? esc(p.scope === 'group' ? groupNames(p) : dayLabel(p.date)) : groupMode ? esc(p.kind === 'ahead' ? t('kind.aheadShort') : p.kind && p.kind !== 'today' ? kindLabel(p) : dayLabel(p.date)) : esc([p.scope === 'group' ? groupNames(p) : '', kindShort(p)].filter(Boolean).join(' · '))}</span>${BIBLE_MODE && p.mine && reachOf(p) ? `<span class="imm-reach">${CHAT ? '<span class="glow-dot">' + glow(0, .55) + '</span>' : ''}${esc(t(CHAT ? 'hz.reach' : 'inf.people').replace('{n}', reachOf(p)))}</span>` : ''}${isTop(p) ? ` <span class="top-mark">${icon('sparkle')}${t('top.badge')}</span>` : ''}</p></div>
       ${fpLast ? firstOffLinks() : ''}
       ${p.mine && p.kind === 'prayer' && (p.prayedBy || []).length ? `<button class="prayed-who" data-action="prayed-who" data-id="${esc(p.id)}">${esc(prayedLine(p))} ›</button>` : ''}
       <aside class="post-rail">
@@ -7397,7 +7397,7 @@ Object.assign(STR.es, { 'hz.pThanks': "¿Por qué das gracias hoy?", 'hz.pPray':
 // "N명에게 닿았어요": on the author's line when it fits; otherwise on its own line just below, starting at the left
 function hzReachFit() {
   document.querySelectorAll('.post.imm .imm-by').forEach(by => { if (!by.querySelector('.imm-reach')) return;
-    by.classList.remove('stack'); const w = by.querySelector('.imm-who'); if (w && w.scrollWidth > w.clientWidth + 1) by.classList.add('stack'); });
+    by.classList.remove('stack'); });   // always one line now ("N명에게" is short)
 }
 window.addEventListener('resize', () => CHAT && hzReachFit());
 function hzImm() { hzReachFit();   // after the main app draws the full screen: the name, size and Me at the top right, a faint dot on + while something's left today

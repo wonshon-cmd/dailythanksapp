@@ -2354,3 +2354,8 @@ body.hz .post-text.clamped.hz-more::-webkit-scrollbar { display: none; }
 /* posts without the reach count: the line just wraps — nothing gets cut with … */
 body.hz .post.imm .imm-by:not(:has(.imm-reach)) { white-space: normal; align-items: flex-start; word-break: keep-all; }
 body.hz .post.imm .imm-by:not(:has(.imm-reach)) .imm-who { overflow: visible; }
+/* one line for "나 · 공동체 · 감사   ✦ N명에게": a little tighter so it fits */
+body.hz .post.imm .imm-by:has(.imm-reach) .sample-tag { margin-right: 8px; }
+body.hz .post.imm .imm-reach { padding-left: 10px; }
+body.hz .post.imm .imm-reach .glow-dot { width: 12px; margin-right: 7px; }
+body.hz .post.imm .imm-by:has(.imm-reach) { padding-right: 18px; }
