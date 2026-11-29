@@ -7300,7 +7300,7 @@ actions.hz = raw => {
   if (what === 'set') return hzSet(a, b);
   if (what === 'write') return hzWrite(a);
   if (what === 'to') { hz.to = raw.slice(3); const w = $('#hz-whos'); if (w && hz.whoBtns) w.innerHTML = hz.whoBtns();
-    document.querySelectorAll('.hz-inline .hz-whos').forEach(x => { const k = x.closest('.hz-inline').querySelector('[data-kind]')?.dataset.kind || 'thanks'; x.innerHTML = hzWhoRow(k); }); return; }
+    document.querySelectorAll('.hz-inline .hz-whos').forEach(x => { const c = x.closest('.hz-inline'), k = c.querySelector('[data-kind]')?.dataset.kind || 'thanks'; x.innerHTML = hzWhoRow(k); c.dataset.to = hz.to; if (c.querySelector('textarea')?.value.trim()) hzAutoSave(c, true); }); return; }
   if (what === 'pick') return a === 'look' ? hzLookCard() : a === 'note' ? hzNoteCard() : a === 'group' ? hzGroupGo() : hzWriteCard(a);
   if (what === 'isave') return hzInlineSave(a, hz.lastBtn);
   if (what === 'nsave') return hzNoteSave(hz.lastBtn);
@@ -7333,7 +7333,7 @@ function hzImm() {   // after the main app draws the full screen: the name, size
   const tr = document.querySelector('.imm-tr');
   if (tr) { tr.querySelector('.imm-lang')?.remove(); if (!tr.querySelector('.imm-me')) tr.insertAdjacentHTML('beforeend', `<button class="imm-me" data-action="hz" data-id="me" aria-label="${esc(t('hz.me'))}">${icon('user')}</button>`); }
   document.querySelector('.imm-plus')?.classList.toggle('due', hzCommits().some(k => !hzDid(k)));
-  hz.plusOpen = false;
+  { const open = !!document.querySelector('.hz-inline'); if (open !== !!hz.plusOpen || !open) hzPlusIcon(open); }
 }
 const djWrite = actions['bible-write'];
 actions['bible-write'] = () => CHAT ? hzPlus() : djWrite();
@@ -7377,7 +7377,7 @@ function hzWriteCard(kind) {
   const el = hzInsert(hzCard('hz-w-card', `<textarea class="fv-text hz-wi" rows="1" maxlength="1500" placeholder="${esc(ph)}" aria-label="${esc(ph)}" data-kind="${kind}"></textarea>
     <div class="hz-whos">${hzWhoRow(kind)}</div>
     <p class="fv-ref"><b class="fv-lab">${icon(ic)}${esc(t({ thanks: 'hz.kThanks', prayer: 'hz.kPray', meditation: 'hz.kMed' }[kind]))}</b>${kind === 'meditation' && ref ? esc(refText(ref)) : ''}
-      <button class="hz-wok" data-action="hz" data-id="isave|${kind}" aria-label="${esc(t('save'))}">${icon('check')}</button></p>`));
+      <span class="hz-st" aria-live="polite"></span></p>`));
   setTimeout(() => el?.querySelector('textarea')?.focus({ preventScroll: true }), 450);
 }
 function hzInlineSave(kind, btn) {
@@ -7416,7 +7416,7 @@ async function hzOpenRef(r, card) {
 }
 function hzNoteCard() {
   hzInsert(hzCard('hz-note-card', `<input class="hz-nt" maxlength="80" placeholder="${esc(t('hz.noteT'))}"><textarea class="fv-text hz-wi hz-nb" rows="2" maxlength="20000" placeholder="${esc(t('hz.noteB'))}"></textarea>
-    <p class="fv-ref"><b class="fv-lab">${icon('note')}${esc(t('hz.note'))}</b>${esc(dayLabel(today()))}<button class="hz-wok" data-action="hz" data-id="nsave" aria-label="${esc(t('save'))}">${icon('check')}</button></p>`));
+    <p class="fv-ref"><b class="fv-lab">${icon('note')}${esc(t('hz.note'))}</b>${esc(dayLabel(today()))}<span class="hz-st" aria-live="polite"></span></p>`));
 }
 function hzNoteSave(btn) {
   const card = btn.closest('.hz-inline'), title = card.querySelector('.hz-nt').value.trim(), body = card.querySelector('.hz-nb').value.trim(); if (!title && !body) return card.querySelector('.hz-nb').focus();
@@ -7440,12 +7440,40 @@ function hzMeCardInline() {
 }
 // writing boxes grow like the 묵상 one; after today's passage, the thanks card comes by itself if I committed to it
 document.addEventListener('input', e => { if (e.target.matches?.('.hz-wi')) dmGrow(e.target); });
+// it saves by itself while I write: 저장 중… → 저장됨 (who sees it can change any time; erasing it all removes it)
+function hzAutoSave(card, now) {
+  const st = card.querySelector('.hz-st'); if (st) { st.textContent = t('dm.saving'); st.classList.remove('done'); }
+  clearTimeout(card._t); card._t = setTimeout(() => {
+    const done = () => { if (st) { st.textContent = t('dm.saved2'); st.classList.add('done'); } hzImm(); };
+    if (card.classList.contains('hz-note-card')) {
+      const title = card.querySelector('.hz-nt').value.trim(), body = card.querySelector('.hz-nb').value.trim();
+      let n = (data.sermonNotes || []).find(x => x.id === card.dataset.id);
+      if (!n && (title || body)) { n = { id: 'n' + Date.now(), manual: true, status: 'done', date: today(), preacher: '', church: '', service: '', summary: { passages: [], main_message: '', points: [], application: [], prayer_topics: [], discussion_questions: [] } }; data.sermonNotes = [n, ...(data.sermonNotes || [])]; card.dataset.id = n.id; }
+      if (n && !title && !body) { data.sermonNotes = data.sermonNotes.filter(x => x !== n); delete card.dataset.id; }
+      else if (n) Object.assign(n, { title, body, edited: new Date().toISOString(), summary: { ...n.summary, title } });
+      save(true); try { Backup.soon(); } catch {} return done();
+    }
+    const ta = card.querySelector('textarea'), kind = ta.dataset.kind, text = ta.value.trim();
+    let p = data.posts.find(x => x.id === card.dataset.id);
+    if (!text) { if (p) { data.posts = data.posts.filter(x => x !== p); delete card.dataset.id; save(); } if (st) st.textContent = ''; return hzImm(); }
+    const to = card.dataset.to || hz.to, vis = to === 'public' ? { scope: 'public' } : to === 'private' ? { scope: 'private' } : { scope: 'group', group: to.slice(2), groups: [to.slice(2)] };
+    const go = () => {
+      if (!p) { p = { id: 'p' + Date.now() + Math.random().toString(36).slice(2, 5), mine: true, kind: kind === 'thanks' ? 'today' : kind, date: today(), likes: 0, ...(kind === 'meditation' ? { ref: todaysPassage(data.groups[0]?.id)?.ref } : {}) }; data.posts.unshift(p); card.dataset.id = p.id; }
+      delete p.group; delete p.groups; Object.assign(p, vis, { text });
+      const from = (data.settings.myName || '').trim().slice(0, 30); if (from && vis.scope !== 'private') p.from = from; else delete p.from;
+      save(); done();
+    };
+    if (vis.scope !== 'private' && !nameOk() && !hz.nameAsked) { hz.nameAsked = true; return needName(() => { close(); go(); }); }   // others will see it: the name, once
+    go();
+  }, now ? 0 : 800);
+}
+document.addEventListener('input', e => { const c = e.target.closest?.('.hz-w-card, .hz-note-card'); if (c && e.target.matches('textarea, input')) hzAutoSave(c); });
 document.addEventListener('scroll', e => {
   if (!CHAT || e.target.id !== 'feed-scroll') return;
   const sc = e.target, cur = sc.children[Math.round(sc.scrollTop / Math.max(1, sc.clientHeight))];
   if (cur?.classList.contains('devo-end') && hzCommits().includes('thanks') && !hzDid('thanks') && !sc.querySelector('.hz-w-card') && !hz.autoThanks) {
     hz.autoThanks = true; setTimeout(() => { const ph = t('hz.pThanks'); cur.insertAdjacentHTML('afterend', hzCard('hz-w-card', `<textarea class="fv-text hz-wi" rows="1" maxlength="1500" placeholder="${esc(ph)}" aria-label="${esc(ph)}" data-kind="thanks"></textarea>
-      <div class="hz-whos">${hzWhoRow('thanks')}</div><p class="fv-ref"><b class="fv-lab">${icon('sun')}${esc(t('hz.kThanks'))}</b><button class="hz-wok" data-action="hz" data-id="isave|thanks" aria-label="${esc(t('save'))}">${icon('check')}</button></p>`)); }, 300);
+      <div class="hz-whos">${hzWhoRow('thanks')}</div><p class="fv-ref"><b class="fv-lab">${icon('sun')}${esc(t('hz.kThanks'))}</b><span class="hz-st" aria-live="polite"></span></p>`)); }, 300);
   }
 }, true);
 
