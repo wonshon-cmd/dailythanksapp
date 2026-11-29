@@ -7175,30 +7175,38 @@ const hzCommits = () => Array.isArray(data.settings.hzCommit) ? data.settings.hz
 const hzDid = k => k === 'read' ? !!(data.readDevo?.[today()] || (data.readLog && Object.values(data.readLog).includes(today())))
   : data.posts.some(p => p.mine && p.date === today() && (k === 'thanks' ? ['today', 'thanks', 'ahead'].includes(p.kind) : p.kind === k));
 const HZ_STEPS = ['lang', 'tr', 'plan', 'commit', 'name'].filter(x => !(x === 'lang' && window.DT_LANG));
-function hzSetup() {
+function hzSetup() {   // one page going down: language → translation → reading → commitment → name; a choice glides to the next
   hz.built = false; hz.step = hz.step || HZ_STEPS[0];
-  const st = hz.step, i = HZ_STEPS.indexOf(st), opt = (label, id, on) => `<button class="hz-opt${on ? ' on' : ''}" data-action="hz" data-id="set|${id}">${esc(label)}${on ? hzCk : ''}</button>`;
-  let body = '';
-  if (st === 'lang') body = LANGS.map(([id, label]) => opt(label, 'lang|' + id, lang() === id)).join('');
-  if (st === 'tr') body = Object.keys(TR_NAME).filter(id => (TR_LANG[id] || 'en') === lang()).map(id => opt(TR_NAME[id], 'tr|' + id, curTr() === id)).join('');
-  if (st === 'plan') { const r = data.reading, resume = r && (r.b > 1 || r.c > 1);
-    body = opt(t('hz.pToday'), 'plan|today', (data.settings.hzPlan || 'today') === 'today') + (resume ? opt(t('hz.pResume').replace('{r}', refText({ b: r.b, c: r.c })), 'plan|cont', data.settings.hzPlan === 'cont') : '') + opt(t('hz.pCont'), 'plan|start', false); }
-  if (st === 'commit') body = HZ_COMMIT.map(([id, l]) => `<button class="hz-opt${hzCommits().includes(id) ? ' on' : ''}" data-action="hz" data-id="set|commit|${id}">${esc(t(l))}${hzCommits().includes(id) ? hzCk : ''}</button>`).join('')
-    + `<button class="hz-opt go" data-action="hz" data-id="set|commitok">${t('hz.next')}</button>`;
-  if (st === 'name') body = `<form id="hz-nf" class="hz-nf"><input id="hz-nin" class="hz-nin" maxlength="30" autocomplete="name" value="${esc(data.settings.myName || '')}" placeholder="${esc(t('hz.qName'))}">
-    <button class="hz-opt go" type="submit">${t('hz.go')}</button><button class="hz-skip" type="button" data-action="hz" data-id="set|done">${t('hz.skip')}</button></form>`;
-  main.innerHTML = `<div class="hz-setup"><p class="hz-q">${t({ lang: 'hz.qLang', tr: 'hz.qTr', plan: 'hz.qPlan', commit: 'hz.qCommit', name: 'hz.qName' }[st])}</p><div class="hz-opts">${body}</div>
-    ${i > 0 ? `<button class="hz-back" data-action="hz" data-id="set|back" aria-label="back">${icon('chevron')}</button>` : ''}</div>`;
+  const opt = (label, id, on) => `<button class="hz-opt${on ? ' on' : ''}" data-action="hz" data-id="set|${id}">${esc(label)}${on ? hzCk : ''}</button>`;
+  const sec = st => {
+    let body = '';
+    if (st === 'lang') body = LANGS.map(([id, label]) => opt(label, 'lang|' + id, lang() === id)).join('');
+    if (st === 'tr') body = Object.keys(TR_NAME).filter(id => (TR_LANG[id] || 'en') === lang()).map(id => opt(TR_NAME[id], 'tr|' + id, curTr() === id)).join('');
+    if (st === 'plan') { const r = data.reading, resume = r && (r.b > 1 || r.c > 1);
+      body = opt(t('hz.pToday'), 'plan|today', (data.settings.hzPlan || 'today') === 'today') + (resume ? opt(t('hz.pResume').replace('{r}', refText({ b: r.b, c: r.c })), 'plan|cont', data.settings.hzPlan === 'cont') : '') + opt(t('hz.pCont'), 'plan|start', false); }
+    if (st === 'commit') body = HZ_COMMIT.map(([id, l]) => `<button class="hz-opt${hzCommits().includes(id) ? ' on' : ''}" data-action="hz" data-id="set|commit|${id}">${esc(t(l))}${hzCommits().includes(id) ? hzCk : ''}</button>`).join('')
+      + `<button class="hz-opt go" data-action="hz" data-id="set|commitok">${t('hz.next')}</button>`;
+    if (st === 'name') body = `<form id="hz-nf" class="hz-nf"><input id="hz-nin" class="hz-nin" maxlength="30" autocomplete="name" value="${esc(data.settings.myName || '')}" placeholder="${esc(t('hz.qName'))}">
+      <button class="hz-opt go" type="submit">${t('hz.go')}</button><button class="hz-skip" type="button" data-action="hz" data-id="set|done">${t('hz.skip')}</button></form>`;
+    return `<section class="hz-sec" data-st="${st}"><p class="hz-q">${t({ lang: 'hz.qLang', tr: 'hz.qTr', plan: 'hz.qPlan', commit: 'hz.qCommit', name: 'hz.qName' }[st])}</p><div class="hz-opts">${body}</div></section>`;
+  };
+  main.innerHTML = `<div class="hz-sreel" id="hz-sreel">${HZ_STEPS.map(sec).join('')}</div>`;
+  const reel = $('#hz-sreel'), at = st => reel.querySelector(`[data-st="${st}"]`);
+  const from = at(hz.from || hz.step), to = at(hz.step);
+  if (from) reel.scrollTop = from.offsetTop;
+  if (to && to !== from) requestAnimationFrame(() => reel.scrollTo({ top: to.offsetTop, behavior: 'smooth' }));
+  hz.from = null;
+  reel.addEventListener('scroll', () => { const i = Math.round(reel.scrollTop / Math.max(1, reel.clientHeight)); hz.step = HZ_STEPS[i] || hz.step; }, { passive: true });
   $('#hz-nf')?.addEventListener('submit', e => { e.preventDefault(); const n = $('#hz-nin').value.trim(); if (n) setMyName(n); hzSetupDone(); });
 }
 function hzSetupDone() { data.settings.hzSetup = true; hz.step = null; save(true); hz.built = false; render(); }
 function hzSet(kind, v) {
-  const next = () => { hz.step = HZ_STEPS[HZ_STEPS.indexOf(hz.step) + 1]; };
-  if (kind === 'back') { hz.step = HZ_STEPS[Math.max(0, HZ_STEPS.indexOf(hz.step) - 1)]; return render(); }
+  const next = () => { hz.from = hz.step; hz.step = HZ_STEPS[HZ_STEPS.indexOf(hz.step) + 1] || hz.step; };
+  const sec = hz.lastBtn?.closest?.('.hz-sec'); if (sec) hz.step = sec.dataset.st;   // the question I tapped in (I may have scrolled)
   if (kind === 'done') return hzSetupDone();
   if (kind === 'lang') { next(); return lang() === v ? render() : setLang(v); }
   if (kind === 'tr') { if (TR_NAME[v]) { data.settings.bibleTr = v; data.settings.trLang = lang(); } next(); save(true); return render(); }
-  if (kind === 'commit') { const c = new Set(hzCommits()); c.has(v) ? c.delete(v) : c.add(v); data.settings.hzCommit = HZ_COMMIT.map(x => x[0]).filter(k => c.has(k)); save(true); return render(); }
+  if (kind === 'commit') { const c = new Set(hzCommits()); c.has(v) ? c.delete(v) : c.add(v); data.settings.hzCommit = HZ_COMMIT.map(x => x[0]).filter(k => c.has(k)); save(true); hz.from = hz.step; return render(); }
   if (kind === 'commitok') { if (!Array.isArray(data.settings.hzCommit)) data.settings.hzCommit = hzCommits(); next(); save(true); return render(); }
   if (kind === 'plan') { if (v === 'start') { data.reading = { b: 1, c: 1, v: 1 }; v = 'cont'; } data.settings.hzPlan = v; next(); save(true); return render(); }
 }
