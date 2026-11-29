@@ -2252,3 +2252,26 @@ body.hz .hz-full .hz-vbar { left: 30px; right: 26px; }
 .hz-open.full.lf .hz-o2 { opacity: 0; animation: hz-o1 3.6s ease .3s forwards; }
 .hz-open.full.lf .hz-o1 { opacity: 0; animation: hz-fade 1.4s ease 4.1s forwards; }
 .hz-open.full.lf .hz-ofoot { animation-delay: .6s; }
+/* Hephzibah main screen: Daily Journey's full-screen Word, without open/close; + brings cards right into it */
+body.hz [data-action="fullscreen"], body.hz .card-close, body.hz .imm-lang { display: none !important; }
+body.hz .hz-wm { font: italic 400 26px/1 var(--serif); letter-spacing: -.025em; color: #C2C5C7; }
+body.hz .imm-me { border: 0; background: none; padding: 4px 0 4px 10px; display: inline-flex; align-items: center; }
+body.hz .imm-me svg { width: 20px; height: 20px; stroke: var(--faint); fill: none; stroke-width: 1.5; }
+body.hz .imm-plus.due::after { content: ''; position: absolute; top: 9px; right: 9px; width: 6px; height: 6px; border-radius: 50%; background: #E0A9A0; }
+.hz-inline .hz-opts { width: 100%; }
+.hz-inline .hz-opt { width: 100%; justify-content: flex-start; gap: 14px; position: relative; }
+.hz-inline .hz-opt svg { width: 20px; height: 20px; stroke: var(--faint); fill: none; stroke-width: 1.5; flex: none; }
+.hz-inline .hz-opt.due::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #E0A9A0; margin-left: 2px; align-self: flex-start; margin-top: 6px; }
+.hz-inline .hz-wi { width: 100%; border: 0; outline: 0; resize: none; background: none; padding: 0; box-shadow: none; min-height: 0 !important; overflow-y: auto; scrollbar-width: none; }
+.hz-inline .hz-whos { margin: 18px 0 0; }
+.hz-inline .fv-ref { display: flex; align-items: center; gap: 8px; }
+.hz-wok { margin-left: auto; border: 0; background: none; padding: 4px; } .hz-wok svg { width: 22px; height: 22px; stroke: var(--ink); fill: none; stroke-width: 1.6; }
+.hz-look { width: 100%; border: 0; border-bottom: 1px solid #ECECEA; border-radius: 0; outline: 0; background: none; padding: 10px 0; font: 300 24px var(--sans); color: var(--ink); -webkit-appearance: none; appearance: none; }
+html:is([lang="en"], [lang="es"]) .hz-look { font: 400 25px var(--serif); }
+.hz-sugg { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 16px; min-height: 120px; align-content: flex-start; }
+.hz-sg { border: 0; background: none; padding: 6px 0; font-size: 17px; color: var(--sub); display: inline-flex; gap: 6px; align-items: center; }
+.hz-sg.go { color: var(--ink); width: 100%; } .hz-sg svg { width: 16px; height: 16px; stroke: var(--faint); fill: none; }
+.hz-chs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; width: 100%; max-height: 46vh; overflow-y: auto; scrollbar-width: none; }
+.hz-chs button { border: 0; background: none; padding: 10px 0; font-size: 16px; color: var(--sub); }
+.hz-nt { width: 100%; border: 0; outline: 0; background: none; padding: 0 0 12px; font: 400 18px var(--sans); color: var(--ink); }
+.hz-me-card .card-inner { justify-content: center; }
