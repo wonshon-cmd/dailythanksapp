@@ -2345,3 +2345,12 @@ body.hz .post.imm .imm-by.stack .imm-who { overflow: visible; }
 body.hz .post.imm .imm-by.stack .imm-reach { flex-basis: 100%; margin: 12px 0 0; padding-left: 0; }
 /* Hephzibah: the icons breathe a little — even steps between them, and a clear space above the + */
 body.hz .post.imm .post-rail, body.hz .post.card-page .post-rail { bottom: calc(116px + var(--safe-bottom)); gap: 30px; }
+/* Hephzibah: 더 보기 on the right; opened, the text scrolls inside its own space (no new window) */
+body.hz .post.imm .read-more { align-self: flex-end; margin-left: auto; display: block; text-align: right; padding-right: 30px; }
+body.hz .post.imm .read-more[hidden] { display: none; }
+body.hz .post-text.clamped.hz-more { display: block; -webkit-line-clamp: unset; text-align: left; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(#000 0 88%, transparent); mask-image: linear-gradient(#000 0 88%, transparent); padding-bottom: 1.2em; }
+body.hz .post-text.clamped.hz-more::-webkit-scrollbar { display: none; }
+/* posts without the reach count: the line just wraps — nothing gets cut with … */
+body.hz .post.imm .imm-by:not(:has(.imm-reach)) { white-space: normal; align-items: flex-start; word-break: keep-all; }
+body.hz .post.imm .imm-by:not(:has(.imm-reach)) .imm-who { overflow: visible; }

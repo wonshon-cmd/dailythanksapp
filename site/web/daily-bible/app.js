@@ -1037,6 +1037,7 @@ Object.assign(STR.ko, { 'pl.with': "누구와 함께 할까요?" }); Object.assi
 Object.assign(STR.ko, { 'sn.edit': "수정하기", 'sn.saveEdit': "저장", 'sn.edited': "수정했어요.", 'tr.hint': "‘받기’를 누르면 인터넷 없이도 읽을 수 있게 저장해요." });
 Object.assign(STR.en, { 'sn.edit': "Edit", 'sn.saveEdit': "Save", 'sn.edited': "Saved.", 'tr.hint': "‘Download’ saves it for reading offline." });
 Object.assign(STR.es, { 'sn.edit': "Editar", 'sn.saveEdit': "Guardar", 'sn.edited': "Guardado.", 'tr.hint': "‘Descargar’ la guarda para leer sin conexión." });
+Object.assign(STR.ko, { 'hz.less': '접기' }); Object.assign(STR.en, { 'hz.less': 'Less' }); Object.assign(STR.es, { 'hz.less': 'Menos' });
 Object.assign(STR.ko, { 'dm.done': "오늘의 묵상", 'dm.saving': "저장 중…", 'dm.saved2': "저장됨" }); Object.assign(STR.en, { 'dm.done': "Today’s reflection", 'dm.saving': "Saving…", 'dm.saved2': "Saved" }); Object.assign(STR.es, { 'dm.done': "Reflexión de hoy", 'dm.saving': "Guardando…", 'dm.saved2': "Guardado" });
 Object.assign(STR.ko, { 'cl.tooManyTries': "코드를 여러 번 잘못 넣었어요. 15분 뒤에 다시 해 주세요." }); Object.assign(STR.en, { 'cl.tooManyTries': "Too many wrong codes. Please try again in 15 minutes." }); Object.assign(STR.es, { 'cl.tooManyTries': "Demasiados códigos incorrectos. Inténtalo de nuevo en 15 minutos." });
 Object.assign(STR.ko, { 'at.open': "이 장 읽기 ↗" }); Object.assign(STR.en, { 'at.open': "Read this chapter ↗" }); Object.assign(STR.es, { 'at.open': "Leer este capítulo ↗" });
@@ -1773,7 +1774,7 @@ const scopeIcon = p => p.scope === 'public' ? 'globe' : p.scope === 'private' ? 
 const textClass = () => 'clamped';
 const readMore = p => `<button class="read-more" data-action="read-more" data-id="${esc(p.id)}" hidden>${t('readMore')}</button>`;
 function markClamped() {
-  document.querySelectorAll('.post-text.clamped').forEach(el => {
+  document.querySelectorAll('.post-text.clamped').forEach(el => { if (el.classList.contains('hz-more')) return;
     const btn = el.nextElementSibling; const cut = el.scrollHeight > el.clientHeight + 2;
     if (btn && btn.classList.contains('read-more')) btn.hidden = !cut;
     el.dataset.cut = cut ? '1' : '';
@@ -6455,7 +6456,7 @@ const actions = {
   },
   'set-tr': id => { if (!TR_NAME[id]) return; data.settings.bibleTr = id; data.settings.trLang = lang(); save(); if (sheet.dataset.kind === 'tr') { trSheet(); } document.querySelectorAll('[data-action="set-tr"]').forEach(b => b.classList.toggle('active', b.dataset.id === id)); state.trChanged = true; },
   'set-size': id => { data.settings.textSize = id; save(); applyTextSize(); document.querySelectorAll('[data-action="set-size"]').forEach(b => b.classList.toggle('active', b.dataset.id === id)); },
-  'read-more': id => { const p = data.posts.find(x => x.id === id); if (p) showSheet({ title: esc(p.mine ? t('me') : L(p.name)), body: `<p class="full-text">${esc(L(p.text))}</p>` }); },
+  'read-more': id => { if (CHAT && hzMore(id)) return; const p = data.posts.find(x => x.id === id); if (p) showSheet({ title: esc(p.mine ? t('me') : L(p.name)), body: `<p class="full-text">${esc(L(p.text))}</p>` }); },
   'save-post': toggleSave,
   'post-menu': postMenu,
   report: reportSheet,
@@ -7339,6 +7340,17 @@ actions.hz = raw => {
 };
 document.addEventListener('dt:signed-in', () => { if (CHAT && hz.built) setTimeout(hzRefresh, 300); });
 document.addEventListener('click', e => { hz.lastBtn = e.target.closest?.('[data-action]'); }, true);   // which card a ✓ belongs to
+// 더 보기 (Hephzibah): the post opens right where it is — the text box scrolls up and down; 접기 closes it again
+function hzMore(id) {
+  const art = document.querySelector(`#feed-scroll [data-post="${CSS.escape(id)}"]`), el = art?.querySelector('.post-text.clamped'), btn = art?.querySelector('.read-more');
+  if (!el || !btn) return false;
+  const open = !el.classList.contains('hz-more');
+  if (open) el.style.height = el.clientHeight + 'px';   // same space as before; the rest scrolls inside it
+  else { el.style.height = ''; el.scrollTop = 0; }
+  el.classList.toggle('hz-more', open); el.dataset.cut = open ? '' : '1';
+  btn.textContent = open ? t('hz.less') : t('readMore');
+  return true;
+}
 /* "새 글 N": a tap glides to the first new post in the same screen; the number goes down as I scroll past them. */
 const hzUnseen = () => data.posts.filter(p => !p.mine && visible(p) && data.groups.some(g => inGroup(p, g.id)) && !(data.groupSeen || []).includes(p.id));
 document.addEventListener('click', e => {
