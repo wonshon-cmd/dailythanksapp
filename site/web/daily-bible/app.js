@@ -7187,8 +7187,7 @@ function hzSetup() {
     + `<button class="hz-opt go" data-action="hz" data-id="set|commitok">${t('hz.next')}</button>`;
   if (st === 'name') body = `<form id="hz-nf" class="hz-nf"><input id="hz-nin" class="hz-nin" maxlength="30" autocomplete="name" value="${esc(data.settings.myName || '')}" placeholder="${esc(t('hz.qName'))}">
     <button class="hz-opt go" type="submit">${t('hz.go')}</button><button class="hz-skip" type="button" data-action="hz" data-id="set|done">${t('hz.skip')}</button></form>`;
-  main.innerHTML = `<div class="hz-setup"><div class="hz-dots">${HZ_STEPS.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
-    <p class="hz-q">${t({ lang: 'hz.qLang', tr: 'hz.qTr', plan: 'hz.qPlan', commit: 'hz.qCommit', name: 'hz.qName' }[st])}</p><div class="hz-opts">${body}</div>
+  main.innerHTML = `<div class="hz-setup"><p class="hz-q">${t({ lang: 'hz.qLang', tr: 'hz.qTr', plan: 'hz.qPlan', commit: 'hz.qCommit', name: 'hz.qName' }[st])}</p><div class="hz-opts">${body}</div>
     ${i > 0 ? `<button class="hz-back" data-action="hz" data-id="set|back" aria-label="back">${icon('chevron')}</button>` : ''}</div>`;
   $('#hz-nf')?.addEventListener('submit', e => { e.preventDefault(); const n = $('#hz-nin').value.trim(); if (n) setMyName(n); hzSetupDone(); });
 }
