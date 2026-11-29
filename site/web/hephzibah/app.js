@@ -7333,6 +7333,33 @@ actions.hz = raw => {
 };
 document.addEventListener('dt:signed-in', () => { if (CHAT && hz.built) setTimeout(hzRefresh, 300); });
 document.addEventListener('click', e => { hz.lastBtn = e.target.closest?.('[data-action]'); }, true);   // which card a ✓ belongs to
+/* 묵상: tap the passage line ("오늘의 묵상 · 고린도후서 5:1-10") to choose from which verse to which — right there, no new window.
+   First tap = from, second tap = to; a third starts over. Tap the line again to close. */
+document.addEventListener('click', e => {
+  if (!CHAT) return;
+  const line = e.target.closest?.('.dm-card .fv-ref, .hz-w-card .hz-foot'); if (!line) return;
+  const card = line.closest('.dm-card, .hz-w-card'); if (card.classList.contains('hz-w-card') && card.querySelector('textarea')?.dataset.kind !== 'meditation') return;
+  const open = card.querySelector('.hz-range'); if (open) { open.remove(); return; }
+  hzRange(card, line);
+});
+async function hzRange(card, line) {
+  const isDm = card.classList.contains('dm-card');
+  const ref = { ...(isDm ? state.dmPassage?.ref : card._ref || todaysPassage(data.groups[0]?.id)?.ref) }; if (!ref.b) return;
+  let vs = []; try { vs = await fetchChapter(ref.b, ref.c); } catch { toast(t('rd.offline')); return; }
+  const n = vs[vs.length - 1]?.v || vs.length, sel = { a: ref.v || 1, z: ref.c2 > ref.c ? n : (ref.v2 || ref.v || n), taps: 0 };
+  const box = document.createElement('div'); box.className = 'hz-range';
+  const paint = () => box.innerHTML = Array.from({ length: n }, (_, i) => i + 1).map(v => `<button class="${v >= sel.a && v <= sel.z ? 'on' : ''}${v === sel.a || v === sel.z ? ' end' : ''}" data-v="${v}">${v}</button>`).join('');
+  const apply = () => {
+    const r = { b: ref.b, c: ref.c, v: sel.a, v2: sel.z };
+    if (isDm) { state.dmPassage = { ...state.dmPassage, ref: r }; const mine = dmMine({ ref: r }); if (mine) { mine.ref = r; save(true); } }
+    else { card._ref = r; const p = data.posts.find(x => x.id === card.dataset.id); if (p) { p.ref = r; save(); } }
+    const lab = line.querySelector('.fv-lab'); line.innerHTML = (lab ? lab.outerHTML : '') + esc(refText(r)) + (line.querySelector('.hz-st') ? line.querySelector('.hz-st').outerHTML : '');
+  };
+  box.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; e.stopPropagation(); const v = +b.dataset.v;
+    if (sel.taps % 2 === 0) { sel.a = sel.z = v; } else { if (v < sel.a) { sel.z = sel.a; sel.a = v; } else sel.z = v; }
+    sel.taps++; paint(); apply(); });
+  paint(); line.before(box);
+}
 /* Hephzibah main screen = Daily Journey's own full-screen Word (same proportions, rail, bottom line, streak), and
    everything happens right there: + opens a card under the one you're on — thanks, prayer, reflection, community,
    find a passage, sermon note — written in the middle like "오늘 말씀에서 받은 은혜는?". No new windows. */
@@ -7472,7 +7499,7 @@ function hzAutoSave(card, now) {
     if (!text) { if (p) { data.posts = data.posts.filter(x => x !== p); delete card.dataset.id; save(); } if (st) st.textContent = ''; return hzImm(); }
     const to = card.dataset.to || hz.to, vis = hzVis(to);
     const go = () => {
-      if (!p) { p = { id: 'p' + Date.now() + Math.random().toString(36).slice(2, 5), mine: true, kind: kind === 'thanks' ? 'today' : kind, date: today(), likes: 0, ...(kind === 'meditation' ? { ref: todaysPassage(data.groups[0]?.id)?.ref } : {}) }; data.posts.unshift(p); card.dataset.id = p.id; }
+      if (!p) { p = { id: 'p' + Date.now() + Math.random().toString(36).slice(2, 5), mine: true, kind: kind === 'thanks' ? 'today' : kind, date: today(), likes: 0, ...(kind === 'meditation' ? { ref: card._ref || todaysPassage(data.groups[0]?.id)?.ref } : {}) }; data.posts.unshift(p); card.dataset.id = p.id; }
       delete p.group; delete p.groups; Object.assign(p, vis, { text });
       const from = (data.settings.myName || '').trim().slice(0, 30); if (from && vis.scope !== 'private') p.from = from; else delete p.from;
       save(); done();
