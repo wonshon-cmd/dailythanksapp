@@ -7440,7 +7440,7 @@ function hzOpening() {
   document.body.appendChild(el);
   const hide = () => { if (el.classList.contains('out')) return; el.classList.add('out'); data.settings[okey] = today(); save(true); setTimeout(() => el.remove(), 900); };
   el.addEventListener('click', hide);
-  setTimeout(hide, full ? 7200 : 1700);
+  setTimeout(hide, full ? (logoFirst ? 11000 : 10200) : 1700);   // slowly: each part has time to be read
 }
 
 

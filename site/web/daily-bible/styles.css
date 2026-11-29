@@ -2279,3 +2279,12 @@ html:is([lang="en"], [lang="es"]) .hz-look { font: 400 25px var(--serif); }
 .hz-sreel { flex: 1; min-height: 0; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; }
 .hz-sreel::-webkit-scrollbar { display: none; }
 .hz-sec { height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; justify-content: center; padding: 0 34px 10vh; box-sizing: border-box; }
+/* the opening, slower: each part has time */
+@keyframes hz-slow { 0% { opacity: 0; } 22% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+.hz-open.full .hz-o1 { animation: hz-slow 6s ease .5s forwards; }
+.hz-open.full .hz-omark { animation: hz-rise 1.8s cubic-bezier(.2,.7,.2,1) 6.6s forwards; }
+.hz-open.full .hz-ofoot { animation-delay: 6.8s; }
+.hz-open.full.lf .hz-o2 { opacity: 0; animation: hz-slow 4.8s ease .4s forwards; }
+.hz-open.full.lf .hz-omark { opacity: 1; transform: none; animation: none; }
+.hz-open.full.lf .hz-o1 { opacity: 0; animation: hz-fade 2s ease 5.4s forwards; }
+.hz-open.full.lf .hz-ofoot { animation-delay: .8s; }
