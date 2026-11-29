@@ -2335,3 +2335,6 @@ body.hz .post.imm .imm-reach .glow { flex: none; margin-right: 2px; }
 /* Hephzibah: the done card's check and share — no color behind them */
 body.hz .devo-end .done-check { background: none; }
 body.hz .devo-end .card-actions .primary { background: none; box-shadow: none; border: 0; color: #5f6468; padding-left: 0; padding-right: 0; }
+/* Hephzibah: a post's icons float like the verse's, in their own darker color */
+.fl-rail.from-imm .rail-btn .ico { color: var(--ink); }
+.fl-rail.from-imm .rail-btn.liked .ico { color: #C46B76; }

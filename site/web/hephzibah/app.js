@@ -2935,7 +2935,7 @@ function markDevoRead() {
 // One verse per page: the icons on the right and the verse's reference stay put while only the verse text slides.
 // A floating rail + reference show the verse on screen; each page's own copies are hidden while they're up.
 const FLOAT = [
-  { sc: '#feed-scroll', card: 'fv-card', rail: '.post-rail', ref: '.fv-ref' },
+  { sc: '#feed-scroll', card: 'fv-card', rail: '.post-rail', ref: '.fv-ref', alt: '.post.imm' },   // Hephzibah: posts' icons stay put too
   { sc: '#reader-scroll', card: 'vs-page', rail: '.vs-rail', ref: '.vs-ref' }
 ];
 function fvRail() { paintHighlights(); if (CHAT) hzRefsDown(); FLOAT.forEach(floatSync); fitVerses(); }
@@ -3031,23 +3031,28 @@ function floatSync(o) {
   const horiz = false, cards = [...sc.children];   // every verse view scrolls up and down
   const pos = horiz ? sc.scrollLeft / (sc.clientWidth || 1) : sc.scrollTop / (sc.clientHeight || 1);
   const lo = cards[Math.floor(pos + 0.01)], hi = cards[Math.ceil(pos - 0.01)], cur = cards[Math.round(pos)];
-  const src = cur?.querySelector(o.rail), ref = cur?.querySelector(o.ref);
-  if (!(lo?.classList.contains(o.card) && hi?.classList.contains(o.card) && src)) return off();
+  const alt = CHAT && o.alt, is = c => c?.classList.contains(o.card) || (alt && c?.matches(alt));
+  const src = cur?.querySelector(o.rail), ref = cur?.querySelector(o.ref), key = cur?.id || cur?.dataset.post || '';
+  if (!(is(lo) && is(hi) && src)) return off();
   const sr = sc.getBoundingClientRect(), cr = cur.getBoundingClientRect(), rr = src.getBoundingClientRect();
   const at = r => ({ left: horiz ? r.left - cr.left + sr.left : r.left, top: (horiz ? r.top : sr.top + r.top - cr.top) });
   const copy = (el, from, id, cls) => {
     const f = el || Object.assign(document.createElement(from.tagName), { id, className: from.className + ' ' + cls });
-    if (f.dataset.for !== cur.id || f.dataset.v !== from.innerHTML) { f.innerHTML = from.innerHTML; f.dataset.for = cur.id; f.dataset.v = from.innerHTML; }
+    if (f.dataset.for !== key || f.dataset.v !== from.innerHTML) { f.innerHTML = from.innerHTML; f.dataset.for = key; f.dataset.v = from.innerHTML; f.dataset.moved = '1'; }
     if (!el) sc.parentElement.append(f);
     return f;
   };
   const r = copy(fr, src, 'fl-rail-' + o.card, 'fl-rail');
-  if (!fr) { const a = at(rr); Object.assign(r.style, { left: a.left + 'px', top: a.top + 'px' }); }
+  if (!fr || (alt && r.dataset.moved)) {   // a post's icons and a verse's icons differ: keep the bottom icon where it is
+    const a = at(rr); r.classList.toggle('from-imm', !!(alt && cur.matches(alt))); r.style.gap = getComputedStyle(src).gap; r.dataset.moved = '';
+    Object.assign(r.style, { left: a.left + 'px', top: a.top + 'px' });
+  }
+  if (!ref) ff?.remove();
   if (ref) {   // the reference sits at the bottom left, lined up with the last icon
     const f = copy(ff, ref, 'fl-ref-' + o.card, 'fl-ref');
     if (!ff) { const a = at(ref.getBoundingClientRect()), bottom = at(rr).top + rr.height; Object.assign(f.style, { left: a.left + 'px', top: (bottom - f.offsetHeight) + 'px' }); }
   }
-  sc.querySelectorAll('.' + o.card).forEach(c => c.classList.add('fl-hide'));
+  sc.querySelectorAll('.' + o.card + (alt ? ',' + alt : '')).forEach(c => c.classList.add('fl-hide'));
 }
 document.addEventListener('scroll', e => { const o = FLOAT.find(x => e.target.matches?.(x.sc)); if (o) floatSync(o);
   if (e.target.id === 'feed-scroll') { const sc = e.target, cur = sc.children[Math.round(sc.scrollTop / Math.max(1, sc.clientHeight))];
@@ -6305,6 +6310,7 @@ function like(id) {
   const i = data.liked.indexOf(id); i >= 0 ? data.liked.splice(i, 1) : data.liked.push(id); save(); cloudReact(id, 'like', i < 0);
   const sc = $('#feed-scroll'), idx = sc ? Math.round(sc.scrollTop / sc.clientHeight) : 0;
   render(idx);
+  { const sc2 = $('#feed-scroll'), el = sc2?.querySelector(`[data-post="${CSS.escape(id)}"]`); if (el && sc2.scrollTop !== el.offsetTop) sc2.scrollTop = el.offsetTop; }   // stay on the same post
   if (i < 0) toast(p.kind === 'ahead' ? t('toast.likeAhead') : t('toast.likeToday'));
 }
 
