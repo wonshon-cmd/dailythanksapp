@@ -3125,7 +3125,8 @@ function immStreak() {
     : data.groups.reduce((x, g) => x + unseenIn(g.id), 0);
   const todo = BIBLE_MODE && !data.readDevo?.[today()];   // today's passage not read yet: a small red dot
   if (!n && !unseen && !todo) return '';
-  return `<div class="imm-streak" aria-live="polite">${n || todo ? `<span class="imm-days">${esc(n ? t('stk.write').replace('{n}', n) : t('bb.today'))}${todo && !unseen ? '<i class="new-dot"></i>' : ''}</span>` : ''}${unseen ? `<span class="imm-new"><i class="new-dot"></i>${esc(t('stk.new').replace('{n}', unseen))}</span>` : ''}</div>`;
+  if (CHAT && !n && !unseen) return '';   // Hephzibah: the screen already is today's passage
+  return `<div class="imm-streak" aria-live="polite">${n || (todo && !CHAT) ? `<span class="imm-days">${esc(n ? t('stk.write').replace('{n}', n) : t('bb.today'))}${todo && !unseen ? '<i class="new-dot"></i>' : ''}</span>` : ''}${unseen ? `<span class="imm-new"><i class="new-dot"></i>${esc(t('stk.new').replace('{n}', unseen))}</span>` : ''}</div>`;
 }
 const firstOffLinks = () => `<p class="fo-links"><button data-action="off-sheet">${t('fo.off')}</button></p>`;
 // "끄기": what to turn off (prayer cards, today's reading, challenges, or all of them) and for how long
@@ -7337,6 +7338,8 @@ Object.assign(STR.en, { 'hz.pThanks': "What are you thankful for?", 'hz.pPray': 
 Object.assign(STR.es, { 'hz.pThanks': "¿Por qué das gracias hoy?", 'hz.pPray': "¿Tu petición?", 'hz.look': "Buscar pasaje", 'hz.lookPh': "p. ej. 2 Corintios 4", 'hz.note': "Nota del sermón", 'hz.noteT': "Título", 'hz.noteB': "Nota del sermón", 'hz.open': "Abrir", 'hz.lang': "Idioma" });
 
 function hzImm() {   // after the main app draws the full screen: the name, size and Me at the top right, a faint dot on + while something's left today
+  { const d = document.querySelector('.imm-streak .imm-days'); if (d && d.textContent.trim() === t('bb.today')) d.remove();   // the screen already is today's passage
+    const pill = document.querySelector('.imm-streak'); if (pill && !pill.textContent.trim()) pill.remove(); }
   const br = document.querySelector('.imm-brand'); if (br) br.innerHTML = '<span class="wordmark hz-wm">Hephzibah</span>';
   const tr = document.querySelector('.imm-tr');
   if (tr) { tr.querySelector('.imm-lang')?.remove(); if (!tr.querySelector('.imm-me')) tr.insertAdjacentHTML('beforeend', `<button class="imm-me" data-action="hz" data-id="me" aria-label="${esc(t('hz.me'))}">${icon('user')}</button>`); }
