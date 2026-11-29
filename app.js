@@ -4469,7 +4469,7 @@ function renderImmersive(keepIndex = 0) {
     const fp = it.firstPr, fpg = fp ? (data.groups.find(g => inGroup(p, g.id))?.name) : null, fpLast = fp && fp.i === fp.n;
     return `<article class="post imm${protectedPost(p) ? ' protected' : ''}${p.mine ? ' mine' : ''}" data-post="${esc(p.id)}"${fp ? ' data-firstpr="1"' : ''}>
       <div class="post-body"><p class="post-text ${textClass(text)}">${esc(text)}</p>${readMore(p, text)}
-        <p class="imm-by">${isSample(p) ? `<span class="sample-tag">${t('cl.sample')}</span>` : ''}${esc(authorName(p))} · ${prayerMode ? esc(p.scope === 'group' ? groupNames(p) : dayLabel(p.date)) : groupMode ? esc(p.kind === 'ahead' ? t('kind.aheadShort') : p.kind && p.kind !== 'today' ? kindLabel(p) : dayLabel(p.date)) : esc([p.scope === 'group' ? groupNames(p) : '', kindShort(p)].filter(Boolean).join(' · '))}${BIBLE_MODE && p.mine && reachOf(p) ? `<span class="imm-reach">${CHAT ? glow(0, .55) : ''}${esc(t('inf.people').replace('{n}', reachOf(p)))}</span>` : ''}${isTop(p) ? ` <span class="top-mark">${icon('sparkle')}${t('top.badge')}</span>` : ''}</p></div>
+        <p class="imm-by">${isSample(p) ? `<span class="sample-tag">${t('cl.sample')}</span>` : ''}<span class="imm-who">${esc(authorName(p))} · ${prayerMode ? esc(p.scope === 'group' ? groupNames(p) : dayLabel(p.date)) : groupMode ? esc(p.kind === 'ahead' ? t('kind.aheadShort') : p.kind && p.kind !== 'today' ? kindLabel(p) : dayLabel(p.date)) : esc([p.scope === 'group' ? groupNames(p) : '', kindShort(p)].filter(Boolean).join(' · '))}</span>${BIBLE_MODE && p.mine && reachOf(p) ? `<span class="imm-reach">${CHAT ? '<span class="glow-dot">' + glow(0, .55) + '</span>' : ''}${esc(t('inf.people').replace('{n}', reachOf(p)))}</span>` : ''}${isTop(p) ? ` <span class="top-mark">${icon('sparkle')}${t('top.badge')}</span>` : ''}</p></div>
       ${fpLast ? firstOffLinks() : ''}
       ${p.mine && p.kind === 'prayer' && (p.prayedBy || []).length ? `<button class="prayed-who" data-action="prayed-who" data-id="${esc(p.id)}">${esc(prayedLine(p))} ›</button>` : ''}
       <aside class="post-rail">
@@ -7382,7 +7382,13 @@ Object.assign(STR.ko, { 'hz.pThanks': "오늘의 감사는?", 'hz.pPray': "기�
 Object.assign(STR.en, { 'hz.pThanks': "What are you thankful for?", 'hz.pPray': "Your prayer request?", 'hz.look': "Find a passage", 'hz.lookPh': "e.g. 2 Corinthians 4", 'hz.note': "Sermon note", 'hz.noteT': "Title", 'hz.noteB': "Sermon note", 'hz.open': "Open", 'hz.lang': "Language" });
 Object.assign(STR.es, { 'hz.pThanks': "¿Por qué das gracias hoy?", 'hz.pPray': "¿Tu petición?", 'hz.look': "Buscar pasaje", 'hz.lookPh': "p. ej. 2 Corintios 4", 'hz.note': "Nota del sermón", 'hz.noteT': "Título", 'hz.noteB': "Nota del sermón", 'hz.open': "Abrir", 'hz.lang': "Idioma" });
 
-function hzImm() {   // after the main app draws the full screen: the name, size and Me at the top right, a faint dot on + while something's left today
+// "N명에게 닿았어요": on the author's line when it fits; otherwise on its own line just below, starting at the left
+function hzReachFit() {
+  document.querySelectorAll('.post.imm .imm-by').forEach(by => { if (!by.querySelector('.imm-reach')) return;
+    by.classList.remove('stack'); const w = by.querySelector('.imm-who'); if (w && w.scrollWidth > w.clientWidth + 1) by.classList.add('stack'); });
+}
+window.addEventListener('resize', () => CHAT && hzReachFit());
+function hzImm() { hzReachFit();   // after the main app draws the full screen: the name, size and Me at the top right, a faint dot on + while something's left today
   { const d = document.querySelector('.imm-streak .imm-days'); if (d && d.textContent.trim() === t('bb.today')) d.remove();   // the screen already is today's passage
     const pill = document.querySelector('.imm-streak'); if (pill && !pill.textContent.trim()) pill.remove(); }
   const br = document.querySelector('.imm-brand'); if (br) br.innerHTML = '<span class="wordmark hz-wm">Hephzibah</span>';

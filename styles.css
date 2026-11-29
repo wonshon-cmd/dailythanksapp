@@ -2325,11 +2325,13 @@ body.hz .dm-card .fv-ref, body.hz .hz-w-card .hz-foot { cursor: pointer; }
 body.hz .imm-streak .imm-new { cursor: pointer; }
 /* Hephzibah: the verse sits a little higher on the screen (centered over a taller bottom space) */
 body.hz .fv-card .card-inner { padding-bottom: calc(var(--safe-bottom, 0px) + 16vh); }
-/* Hephzibah: "N명에게 닿았어요" on the same line as the author, at the right end of the text, with a little light */
-body.hz .post.imm .imm-by { display: flex; align-items: center; flex-wrap: wrap; column-gap: 0; }
-body.hz .post.imm .imm-by .sample-tag { margin-right: 8px; }
-body.hz .post.imm .imm-reach { display: inline-flex; align-items: center; gap: 2px; margin: 0 0 0 auto; padding-right: 30px; }
-body.hz .post.imm .imm-reach .glow { flex: none; margin-right: 2px; }
+/* Hephzibah: one quiet line under the text — who/where on the left, "N명에게 닿았어요" with its little light on the right,
+   lined up with the text's right edge; a long community name shortens with … instead of pushing it to a new line */
+body.hz .post.imm .imm-by { display: flex; align-items: center; flex-wrap: nowrap; gap: 0; margin-top: 30px; padding-right: 30px; white-space: nowrap; }
+body.hz .post.imm .imm-by .sample-tag { flex: none; margin-right: 10px; }
+body.hz .post.imm .imm-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+body.hz .post.imm .imm-reach { flex: none; display: inline-flex; align-items: center; margin: 0 0 0 auto; padding-left: 18px; }
+body.hz .post.imm .imm-reach .glow-dot { flex: none; width: 14px; height: 14px; margin-right: 6px; display: grid; place-items: center; }
 /* Hephzibah: 저장 중… / 저장됨 sits right after the passage on the bottom line */
 .dm-status.dm-st-in { display: inline; margin: 0 0 0 12px; font-size: 12px; color: var(--faint, #B4B8BA); }
 /* Hephzibah: the done card's check and share — no color behind them */
@@ -2338,3 +2340,6 @@ body.hz .devo-end .card-actions .primary { background: none; box-shadow: none; b
 /* Hephzibah: a post's icons float like the verse's, in their own darker color */
 .fl-rail.from-imm .rail-btn .ico { color: var(--ink); }
 .fl-rail.from-imm .rail-btn.liked .ico { color: #C46B76; }
+body.hz .post.imm .imm-by.stack { flex-wrap: wrap; }
+body.hz .post.imm .imm-by.stack .imm-who { overflow: visible; }
+body.hz .post.imm .imm-by.stack .imm-reach { flex-basis: 100%; margin: 12px 0 0; padding-left: 0; }
