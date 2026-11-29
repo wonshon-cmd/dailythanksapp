@@ -7333,6 +7333,24 @@ actions.hz = raw => {
 };
 document.addEventListener('dt:signed-in', () => { if (CHAT && hz.built) setTimeout(hzRefresh, 300); });
 document.addEventListener('click', e => { hz.lastBtn = e.target.closest?.('[data-action]'); }, true);   // which card a ✓ belongs to
+/* "새 글 N": a tap glides to the first new post in the same screen; a thin line at the top shows how far through the new ones I am,
+   and the number goes down as I scroll past them. */
+const hzUnseen = () => data.posts.filter(p => !p.mine && visible(p) && data.groups.some(g => inGroup(p, g.id)) && !(data.groupSeen || []).includes(p.id));
+function hzNewBar() {
+  const left = hzUnseen().length, bar = $('#hz-newbar');
+  if (!hz.newTotal || !left) { bar?.remove(); if (!left) hz.newTotal = 0; return; }
+  const w = Math.round(100 * (hz.newTotal - left) / hz.newTotal) + '%';
+  if (bar) bar.firstElementChild.style.width = w; else document.getElementById('app').insertAdjacentHTML('beforeend', `<div class="hz-newbar" id="hz-newbar"><i style="width:${w}"></i></div>`);
+}
+document.addEventListener('click', e => {
+  if (!CHAT || !e.target.closest?.('.imm-streak .imm-new')) return;
+  const sc = $('#feed-scroll'), ids = new Set(hzUnseen().map(p => p.id)); if (!sc || !ids.size) return;
+  const el = [...sc.querySelectorAll('article.post.imm[data-post]')].find(a => ids.has(a.dataset.post)); if (!el) return;
+  hz.newTotal = Math.max(hz.newTotal || 0, ids.size); hzNewBar();
+  sc.scrollTo({ top: el.offsetTop, behavior: 'smooth' });
+});
+document.addEventListener('scroll', e => { if (CHAT && hz.newTotal && e.target.id === 'feed-scroll') { clearTimeout(hz.nbT); hz.nbT = setTimeout(hzNewBar, 700); } }, true);
+
 /* 묵상: tap the passage line ("오늘의 묵상 · 고린도후서 5:1-10") to choose from which verse to which — right there, no new window.
    First tap = from, second tap = to; a third starts over. Tap the line again to close. */
 document.addEventListener('click', e => {
