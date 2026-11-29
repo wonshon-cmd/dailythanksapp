@@ -7340,17 +7340,16 @@ actions.hz = raw => {
 };
 document.addEventListener('dt:signed-in', () => { if (CHAT && hz.built) setTimeout(hzRefresh, 300); });
 document.addEventListener('click', e => { hz.lastBtn = e.target.closest?.('[data-action]'); }, true);   // which card a ✓ belongs to
-// 더 보기 (Hephzibah): the post opens right where it is — the text box scrolls up and down; 접기 closes it again
-function hzMore(id) {
-  const art = document.querySelector(`#feed-scroll [data-post="${CSS.escape(id)}"]`), el = art?.querySelector('.post-text.clamped'), btn = art?.querySelector('.read-more');
-  if (!el || !btn) return false;
-  const open = !el.classList.contains('hz-more');
-  if (open) el.style.height = el.clientHeight + 'px';   // same space as before; the rest scrolls inside it
-  else { el.style.height = ''; el.scrollTop = 0; }
-  el.classList.toggle('hz-more', open); el.dataset.cut = open ? '' : '1';
-  btn.textContent = open ? t('hz.less') : t('readMore');
+// Long posts (Hephzibah): no 더 보기 / 접기. A long post ends with "…"; the moment a finger (or wheel) touches it,
+// it opens in the same space and the rest scrolls up and down inside it.
+function hzMoreOpen(el) {
+  if (!el || el.classList.contains('hz-more') || el.dataset.cut !== '1') return false;
+  el.style.height = el.clientHeight + 'px'; el.classList.add('hz-more'); el.dataset.cut = '';
   return true;
 }
+function hzMore(id) { return hzMoreOpen(document.querySelector(`#feed-scroll [data-post="${CSS.escape(id)}"] .post-text.clamped`)) || true; }
+document.addEventListener('scroll', e => { const el = e.target; if (el?.classList?.contains('hz-more')) el.classList.toggle('hz-up', el.scrollTop > 4); }, true);
+['touchstart', 'wheel', 'pointerdown'].forEach(ev => document.addEventListener(ev, e => { if (CHAT) hzMoreOpen(e.target.closest?.('#feed-scroll .post-text.clamped[data-cut="1"]')); }, { passive: true, capture: true }));
 /* "새 글 N": a tap glides to the first new post in the same screen; the number goes down as I scroll past them. */
 const hzUnseen = () => data.posts.filter(p => !p.mine && visible(p) && data.groups.some(g => inGroup(p, g.id)) && !(data.groupSeen || []).includes(p.id));
 document.addEventListener('click', e => {
