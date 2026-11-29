@@ -2232,3 +2232,8 @@ body.hz .hz-w { flex: 1; min-height: 160px !important; border: 0; outline: 0; re
 .hz-panel .hz-post { border-top: 0; padding: 10px 0; }
 body.hz .hz-full .hz-slide { padding: 0 30px 56px; }
 body.hz .hz-full .hz-vbar { left: 30px; right: 26px; }
+/* commitments: a faint dot on today's not-yet-done ones; in Me, done ones get a check */
+.hz-dock button { position: relative; }
+.hz-dock button.due::after { content: ''; position: absolute; top: 2px; right: 6px; width: 5px; height: 5px; border-radius: 50%; background: #E0A9A0; }
+.hz-commit li { color: var(--faint); } .hz-commit li.ok { color: var(--ink); }
+.hz-commit li svg { width: 15px; height: 15px; margin-top: 5px; stroke: currentColor; fill: none; flex: none; }

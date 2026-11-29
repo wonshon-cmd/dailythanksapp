@@ -7004,7 +7004,7 @@ function renderChat() {
   hzTop();
   if (!data.settings.hzSetup) return hzSetup();
   const key = lang() + curTr() + (data.settings.hzPlan || 'today');
-  if (hz.built && $('#hz-home') && hz.key === key) return hzRefresh();
+  if (hz.built && $('#hz-home') && hz.key === key) { hzDots(); return hzRefresh(); }
   hz.key = key; hzHome();
 }
 function hzStart() {
@@ -7163,7 +7163,15 @@ Object.assign(STR.en, { 'hz.qLang': "Language", 'hz.qTr': "Translation", 'hz.qPl
 Object.assign(STR.es, { 'hz.qLang': "Idioma", 'hz.qTr': "Traducción", 'hz.qPlan': "Lectura", 'hz.qName': "Nombre", 'hz.pToday': "Pasaje de hoy", 'hz.pCont': "Leer toda la Biblia", 'hz.pResume': "Seguir · {r}", 'hz.go': "Comenzar", 'hz.skip': "Más tarde",
   'hz.kThanks': "Gracias", 'hz.kPray': "Oración", 'hz.kMed': "Reflexión", 'hz.kGroup': "Comunidad", 'hz.next': "Siguiente", 'hz.saved': "Guardado", 'hz.redo': "Configurar de nuevo" });
 
-const HZ_STEPS = ['lang', 'tr', 'plan', 'name'];
+Object.assign(STR.ko, { 'hz.qCommit': "나의 다짐", 'hz.cRead': "말씀 매일 읽기", 'hz.cThanks': "하루 한 번 감사", 'hz.cPray': "매일 기도", 'hz.cMed': "매일 묵상", 'hz.cToday': "오늘" });
+Object.assign(STR.en, { 'hz.qCommit': "My commitment", 'hz.cRead': "Read the Word every day", 'hz.cThanks': "Give thanks once a day", 'hz.cPray': "Pray every day", 'hz.cMed': "Reflect every day", 'hz.cToday': "Today" });
+Object.assign(STR.es, { 'hz.qCommit': "Mi compromiso", 'hz.cRead': "Leer la Palabra cada día", 'hz.cThanks': "Dar gracias una vez al día", 'hz.cPray': "Orar cada día", 'hz.cMed': "Reflexionar cada día", 'hz.cToday': "Hoy" });
+// what I commit to at the start: the Word every day and one thanks a day are on unless I take them off
+const HZ_COMMIT = [['read', 'hz.cRead', 'book'], ['thanks', 'hz.cThanks', 'sun'], ['prayer', 'hz.cPray', 'pray'], ['meditation', 'hz.cMed', 'pencil']];
+const hzCommits = () => Array.isArray(data.settings.hzCommit) ? data.settings.hzCommit : ['read', 'thanks'];
+const hzDid = k => k === 'read' ? !!(data.readDevo?.[today()] || (data.readLog && Object.values(data.readLog).includes(today())))
+  : data.posts.some(p => p.mine && p.date === today() && (k === 'thanks' ? ['today', 'thanks', 'ahead'].includes(p.kind) : p.kind === k));
+const HZ_STEPS = ['lang', 'tr', 'plan', 'commit', 'name'];
 function hzSetup() {
   hz.built = false; hz.step = hz.step || 'lang';
   const st = hz.step, i = HZ_STEPS.indexOf(st), opt = (label, id, on) => `<button class="hz-opt${on ? ' on' : ''}" data-action="hz" data-id="set|${id}">${esc(label)}${on ? hzCk : ''}</button>`;
@@ -7172,10 +7180,12 @@ function hzSetup() {
   if (st === 'tr') body = Object.keys(TR_NAME).filter(id => (TR_LANG[id] || 'en') === lang()).map(id => opt(TR_NAME[id], 'tr|' + id, curTr() === id)).join('');
   if (st === 'plan') { const r = data.reading, resume = r && (r.b > 1 || r.c > 1);
     body = opt(t('hz.pToday'), 'plan|today', (data.settings.hzPlan || 'today') === 'today') + (resume ? opt(t('hz.pResume').replace('{r}', refText({ b: r.b, c: r.c })), 'plan|cont', data.settings.hzPlan === 'cont') : '') + opt(t('hz.pCont'), 'plan|start', false); }
+  if (st === 'commit') body = HZ_COMMIT.map(([id, l]) => `<button class="hz-opt${hzCommits().includes(id) ? ' on' : ''}" data-action="hz" data-id="set|commit|${id}">${esc(t(l))}${hzCommits().includes(id) ? hzCk : ''}</button>`).join('')
+    + `<button class="hz-opt go" data-action="hz" data-id="set|commitok">${t('hz.next')}</button>`;
   if (st === 'name') body = `<form id="hz-nf" class="hz-nf"><input id="hz-nin" class="hz-nin" maxlength="30" autocomplete="name" value="${esc(data.settings.myName || '')}" placeholder="${esc(t('hz.qName'))}">
     <button class="hz-opt go" type="submit">${t('hz.go')}</button><button class="hz-skip" type="button" data-action="hz" data-id="set|done">${t('hz.skip')}</button></form>`;
   main.innerHTML = `<div class="hz-setup"><div class="hz-dots">${HZ_STEPS.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
-    <p class="hz-q">${t({ lang: 'hz.qLang', tr: 'hz.qTr', plan: 'hz.qPlan', name: 'hz.qName' }[st])}</p><div class="hz-opts">${body}</div>
+    <p class="hz-q">${t({ lang: 'hz.qLang', tr: 'hz.qTr', plan: 'hz.qPlan', commit: 'hz.qCommit', name: 'hz.qName' }[st])}</p><div class="hz-opts">${body}</div>
     ${i > 0 ? `<button class="hz-back" data-action="hz" data-id="set|back" aria-label="back">${icon('chevron')}</button>` : ''}</div>`;
   $('#hz-nf')?.addEventListener('submit', e => { e.preventDefault(); const n = $('#hz-nin').value.trim(); if (n) setMyName(n); hzSetupDone(); });
 }
@@ -7186,6 +7196,8 @@ function hzSet(kind, v) {
   if (kind === 'done') return hzSetupDone();
   if (kind === 'lang') { next(); return lang() === v ? render() : setLang(v); }
   if (kind === 'tr') { if (TR_NAME[v]) { data.settings.bibleTr = v; data.settings.trLang = lang(); } next(); save(true); return render(); }
+  if (kind === 'commit') { const c = new Set(hzCommits()); c.has(v) ? c.delete(v) : c.add(v); data.settings.hzCommit = HZ_COMMIT.map(x => x[0]).filter(k => c.has(k)); save(true); return render(); }
+  if (kind === 'commitok') { if (!Array.isArray(data.settings.hzCommit)) data.settings.hzCommit = hzCommits(); next(); save(true); return render(); }
   if (kind === 'plan') { if (v === 'start') { data.reading = { b: 1, c: 1, v: 1 }; v = 'cont'; } data.settings.hzPlan = v; next(); save(true); return render(); }
 }
 
@@ -7194,7 +7206,8 @@ function hzHome() {
   main.innerHTML = `<div class="hz-home" id="hz-home"><div class="hz-verse hz-full" id="hz-verse"><div class="hz-reel" id="hz-reel"></div>
       <div class="hz-vbar"><span class="hz-n"></span><span class="hz-down">${icon('down')}</span><button class="hz-ok" data-action="hz" data-id="nextch">${hzCk}<span></span></button></div></div>
     <nav class="hz-dock">${[['thanks', 'sun', 'hz.kThanks'], ['prayer', 'pray', 'hz.kPray'], ['meditation', 'pencil', 'hz.kMed'], ['group', 'people', 'hz.kGroup']]
-      .map(([k, ic, l]) => `<button data-action="hz" data-id="${k === 'group' ? 'feed' : 'write|' + k}">${icon(ic)}<span>${t(l)}</span></button>`).join('')}</nav></div>`;
+      .map(([k, ic, l]) => `<button data-action="hz" data-id="${k === 'group' ? 'feed' : 'write|' + k}" data-k="${k}">${icon(ic)}<span>${t(l)}</span></button>`).join('')}</nav></div>`;
+  hzDots();
   hzLoad(data.settings.hzPlan === 'cont' ? 'cont' : 'today');
 }
 async function hzLoad(kind) {
@@ -7221,7 +7234,8 @@ async function hzLoad(kind) {
       data.readLog = data.readLog || {}; data.readLog[k] = today(); if (!data.rtStart) data.rtStart = today();
       const nx = nextChapter(r0.b, r0.c); if (nx) data.reading = { b: nx[0], c: nx[1], v: 1, at: new Date().toISOString() }; }
     else markDevoRead();
-    save(true); };
+    save(true);
+    if (hzCommits().includes('thanks') && !hzDid('thanks')) setTimeout(() => { if ($('#hz-home') && !$('#hz-panel')) hzWrite('thanks'); }, 1200); };
   reel.addEventListener('scroll', () => { const i = Math.round(reel.scrollTop / Math.max(1, reel.clientHeight)); n.textContent = `${i + 1} / ${vs.length}`; if (i >= vs.length - 1) done(); }, { passive: true });
   if (vs.length === 1) setTimeout(done, 1500);
 }
@@ -7233,6 +7247,7 @@ function hzPanel(html, after) {
   el.innerHTML = `<button class="hz-x" data-action="hz" data-id="x" aria-label="${esc(t('aria.close'))}">${icon('x')}</button><div class="hz-pbody">${html}</div>`;
   $('#hz-home')?.appendChild(el) || main.appendChild(el); after && after(el);
 }
+function hzDots() { document.querySelectorAll('.hz-dock [data-k]').forEach(b => b.classList.toggle('due', hzCommits().includes(b.dataset.k) && !hzDid(b.dataset.k))); }
 function hzWrite(kind) {
   const ref = todaysPassage(data.groups[0]?.id)?.ref, gs = data.groups.filter(g => !g.pending);
   hz.to = hz.to && (hz.to === 'private' || hz.to === 'public' || gs.some(g => 'g:' + g.id === hz.to)) && !(kind === 'prayer' && hz.to === 'public') ? hz.to : gs[0] ? 'g:' + gs[0].id : 'private';
@@ -7245,7 +7260,7 @@ function hzWrite(kind) {
 }
 function hzSave(kind) {
   const text = ($('#hz-w')?.value || '').trim(); if (!text) return $('#hz-w')?.focus();
-  const go = () => { hzPost(kind === 'thanks' ? 'today' : kind, text, hz.to, kind === 'meditation' ? { ref: todaysPassage(data.groups[0]?.id)?.ref } : {}); $('#hz-panel')?.remove(); toast(t('hz.saved')); };
+  const go = () => { hzPost(kind === 'thanks' ? 'today' : kind, text, hz.to, kind === 'meditation' ? { ref: todaysPassage(data.groups[0]?.id)?.ref } : {}); $('#hz-panel')?.remove(); toast(t('hz.saved')); hzDots(); };
   if (hz.to !== 'private' && !nameOk()) return needName(() => { close(); go(); });
   go();
 }
@@ -7257,8 +7272,9 @@ function hzFeedPanel() {
 }
 function hzMePanel() {
   hzPanel(hzLive('me', () => `<button class="hz-pname" data-action="hz" data-id="name">${esc(data.settings.myName || t('nm.add'))}</button>
-    <ul class="hz-list"><li>${hzCk}<span>${data.readDevo?.[today()] ? t('hz.todayOk') : t('hz.todayNo')}</span></li><li>${hzCk}<span>${t('hz.streak').replace('{n}', liveStreak())}</span></li><li>${hzCk}<span>${t('hz.rt').replace('{n}', (data.readDone || []).length)}</span></li></ul>
-    <div class="hz-row">${[[t('hz.tr'), 'tr', 'hz', 'languages'], [t('hz.settings'), '', 'settings', 'settings'], CLOUD && !Cloud.on() ? [t('hz.login'), '', 'wl-open', 'user'] : null, [t('hz.redo'), 'redo', 'hz', 'reset'], [t('hz.classic'), 'classic', 'hz', 'maximize']]
+    <p class="hz-plabel">${t('hz.cToday')}</p><ul class="hz-list hz-commit">${hzCommits().map(k => { const c = HZ_COMMIT.find(x => x[0] === k); return `<li class="${hzDid(k) ? 'ok' : ''}">${hzDid(k) ? hzCk : icon(c[2])}<span>${esc(t(c[1]))}</span></li>`; }).join('')}</ul>
+    <ul class="hz-list"><li>${hzCk}<span>${t('hz.streak').replace('{n}', liveStreak())}</span></li><li>${hzCk}<span>${t('hz.rt').replace('{n}', (data.readDone || []).length)}</span></li></ul>
+    <div class="hz-row">${[[t('hz.tr'), 'tr', 'hz', 'languages'], [t('hz.settings'), '', 'settings', 'settings'], CLOUD && !Cloud.on() ? [t('hz.login'), '', 'wl-open', 'user'] : null, [t('hz.qCommit'), 'recommit', 'hz', 'check'], [t('hz.redo'), 'redo', 'hz', 'reset'], [t('hz.classic'), 'classic', 'hz', 'maximize']]
       .filter(Boolean).map(([l, id, a, ic]) => `<button data-action="${a}" data-id="${esc(id)}">${icon(ic)}<span>${esc(l)}</span></button>`).join('')}</div>`));
 }
 
@@ -7275,6 +7291,7 @@ actions.hz = raw => {
   if (what === 'reload') return hzLoad(hz.kind || 'today');
   if (what === 'name') return hzName();
   if (what === 'tr') return trSheet();
+  if (what === 'recommit') { $('#hz-panel')?.remove(); data.settings.hzSetup = false; hz.step = 'commit'; hz.built = false; return render(); }
   if (what === 'redo') { data.settings.hzSetup = false; hz.step = 'lang'; hz.built = false; return render(); }
   if (what === 'classic') location.href = '/daily-bible/';
 };
