@@ -3064,8 +3064,8 @@ function devoMedCard(p) {
   state.dmPassage = p; const mine = dmMine(p);
   return `<article class="post card-page dm-card"><div class="card-inner">
       <textarea class="fv-text dm-input" rows="4" maxlength="2000" placeholder="${esc(t('devo.ph2'))}" aria-label="${esc(t('devo.ph2'))}">${esc(mine ? L(mine.text) : '')}</textarea>
-      <p class="dm-status" aria-live="polite"></p>
-      <p class="fv-ref"><b class="fv-lab">${icon('note')}${t('dm.done')}</b>${esc(refText(p.ref))}</p>
+      ${CHAT ? '' : '<p class="dm-status" aria-live="polite"></p>'}
+      <p class="fv-ref"><b class="fv-lab">${icon('note')}${t('dm.done')}</b>${esc(refText(p.ref))}${CHAT ? '<span class="dm-status dm-st-in" aria-live="polite"></span>' : ''}</p>
     </div><aside class="post-rail card-close"><button class="rail-btn" data-action="fullscreen" aria-label="${t('fs.closeAria')}">${icon('minimize')}<span class="rl">${t('fs.close')}</span></button></aside></article>`;
 }
 // Writing window (F): the box grows to about six lines, then stays put — the line you're writing keeps its place,
@@ -7362,7 +7362,7 @@ async function hzRange(card, line) {
     const r = { b: ref.b, c: ref.c, v: sel.a, v2: sel.z };
     if (isDm) { state.dmPassage = { ...state.dmPassage, ref: r }; const mine = dmMine({ ref: r }); if (mine) { mine.ref = r; save(true); } }
     else { card._ref = r; const p = data.posts.find(x => x.id === card.dataset.id); if (p) { p.ref = r; save(); } }
-    const lab = line.querySelector('.fv-lab'); line.innerHTML = (lab ? lab.outerHTML : '') + esc(refText(r)) + (line.querySelector('.hz-st') ? line.querySelector('.hz-st').outerHTML : '');
+    const lab = line.querySelector('.fv-lab'); line.innerHTML = (lab ? lab.outerHTML : '') + esc(refText(r)) + (line.querySelector('.hz-st, .dm-st-in') ? line.querySelector('.hz-st, .dm-st-in').outerHTML : '');
   };
   box.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; e.stopPropagation(); const v = +b.dataset.v;
     if (sel.taps % 2 === 0) { sel.a = sel.z = v; } else { if (v < sel.a) { sel.z = sel.a; sel.a = v; } else sel.z = v; }

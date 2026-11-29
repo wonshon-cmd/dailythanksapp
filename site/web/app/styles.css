@@ -2330,3 +2330,5 @@ body.hz .post.imm .imm-by { display: flex; align-items: center; flex-wrap: wrap;
 body.hz .post.imm .imm-by .sample-tag { margin-right: 8px; }
 body.hz .post.imm .imm-reach { display: inline-flex; align-items: center; gap: 2px; margin: 0 0 0 auto; padding-right: 30px; }
 body.hz .post.imm .imm-reach .glow { flex: none; margin-right: 2px; }
+/* Hephzibah: 저장 중… / 저장됨 sits right after the passage on the bottom line */
+.dm-status.dm-st-in { display: inline; margin: 0 0 0 12px; font-size: 12px; color: var(--faint, #B4B8BA); }
