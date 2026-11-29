@@ -2359,3 +2359,6 @@ body.hz .post.imm .imm-by:has(.imm-reach) .sample-tag { margin-right: 8px; }
 body.hz .post.imm .imm-reach { padding-left: 10px; }
 body.hz .post.imm .imm-reach .glow-dot { width: 12px; margin-right: 7px; }
 body.hz .post.imm .imm-by:has(.imm-reach) { padding-right: 18px; }
+/* Hephzibah: no 더 보기 / 접기 — a long post ends with … and scrolls inside when touched */
+body.hz .post.imm .read-more { display: none !important; }
+body.hz .post-text.clamped.hz-more.hz-up { -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 88%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 88%, transparent); }
