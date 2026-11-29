@@ -2310,3 +2310,5 @@ body.hz.hz-left .fv-card .card-inner { padding-left: 72px; padding-right: 40px; 
 body.hz.hz-left .hz-inline .hz-wok { margin-left: 0; margin-right: auto; order: -1; }
 body.hz .hz-w-card .hz-wi, body.hz .hz-note-card .hz-nb { margin: auto 0 14cqh; }
 body.hz .hz-look-card .hz-echo { margin: auto 0 16cqh; }
+body.hz .imm-plus svg { transition: transform .25s ease; }
+body.hz .imm-plus.open.due::after { display: none; }
