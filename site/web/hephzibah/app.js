@@ -1053,7 +1053,7 @@ Object.assign(STR.es, { 'nm.title': "Nombre que verán los demás", 'nm.sub': "T
 Object.assign(STR.ko, { 'cr.line': "© 2026 Daily Journey, Inc. All rights reserved.<br>Daily Journey™ 이름과 로고, 앱 디자인은 Daily Journey, Inc.의 자산이에요." });
 Object.assign(STR.en, { 'cr.line': "© 2026 Daily Journey, Inc. All rights reserved.<br>Daily Journey™, its logo and the app’s design belong to Daily Journey, Inc." });
 Object.assign(STR.es, { 'cr.line': "© 2026 Daily Journey, Inc. Todos los derechos reservados.<br>Daily Journey™, su logotipo y el diseño de la app pertenecen a Daily Journey, Inc." });
-const lang = () => data.settings.lang;
+const lang = () => window.DT_LANG || data.settings.lang;   // /hephzibah/korean/ and /english/ keep one language
 const t = k => STR[lang()]?.[k] ?? STR.en[k] ?? STR.ko[k] ?? k;
 const L = v => (v && typeof v === 'object') ? (v[lang()] ?? (lang() === 'es' ? v.en : undefined) ?? v.ko ?? v.en) : (v ?? '');
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -6995,7 +6995,7 @@ const hzGreet = () => { const h = new Date().getHours(); return t(h < 11 ? 'hz.m
 function hzTop() {
   const top = document.querySelector('.topbar'); if (!top) return;
   const html = `<span class="hz-mark" aria-label="Hephzibah">Hephzibah</span><span class="hz-tools">
-    <button class="hz-pill" data-action="lang-menu" aria-label="${esc(t('aria.lang'))}">${icon('globe')}</button>
+    ${window.DT_LANG ? '' : `<button class="hz-pill" data-action="lang-menu" aria-label="${esc(t('aria.lang'))}">${icon('globe')}</button>`}
     <button class="hz-pill" data-action="hz" data-id="me" aria-label="${esc(t('hz.me'))}">${icon('user')}</button></span>`;
   if (top.dataset.hz !== lang() + Cloud.on()) { top.innerHTML = html; top.dataset.hz = lang() + Cloud.on(); }
 }
@@ -7171,9 +7171,9 @@ const HZ_COMMIT = [['read', 'hz.cRead', 'book'], ['thanks', 'hz.cThanks', 'sun']
 const hzCommits = () => Array.isArray(data.settings.hzCommit) ? data.settings.hzCommit : ['read', 'thanks'];
 const hzDid = k => k === 'read' ? !!(data.readDevo?.[today()] || (data.readLog && Object.values(data.readLog).includes(today())))
   : data.posts.some(p => p.mine && p.date === today() && (k === 'thanks' ? ['today', 'thanks', 'ahead'].includes(p.kind) : p.kind === k));
-const HZ_STEPS = ['lang', 'tr', 'plan', 'commit', 'name'];
+const HZ_STEPS = ['lang', 'tr', 'plan', 'commit', 'name'].filter(x => !(x === 'lang' && window.DT_LANG));
 function hzSetup() {
-  hz.built = false; hz.step = hz.step || 'lang';
+  hz.built = false; hz.step = hz.step || HZ_STEPS[0];
   const st = hz.step, i = HZ_STEPS.indexOf(st), opt = (label, id, on) => `<button class="hz-opt${on ? ' on' : ''}" data-action="hz" data-id="set|${id}">${esc(label)}${on ? hzCk : ''}</button>`;
   let body = '';
   if (st === 'lang') body = LANGS.map(([id, label]) => opt(label, 'lang|' + id, lang() === id)).join('');
@@ -7292,7 +7292,7 @@ actions.hz = raw => {
   if (what === 'name') return hzName();
   if (what === 'tr') return trSheet();
   if (what === 'recommit') { $('#hz-panel')?.remove(); data.settings.hzSetup = false; hz.step = 'commit'; hz.built = false; return render(); }
-  if (what === 'redo') { data.settings.hzSetup = false; hz.step = 'lang'; hz.built = false; return render(); }
+  if (what === 'redo') { data.settings.hzSetup = false; hz.step = HZ_STEPS[0]; hz.built = false; return render(); }
   if (what === 'classic') location.href = '/daily-bible/';
 };
 document.addEventListener('dt:signed-in', () => { if (CHAT && hz.built) setTimeout(hzRefresh, 300); });
@@ -7300,12 +7300,13 @@ document.addEventListener('dt:signed-in', () => { if (CHAT && hz.built) setTimeo
 // The opening: first Isaiah 62:4 alone, then the name Hephzibah (always in English), then into the app by itself.
 // The whole thing the first time each day; after that only the name, for a moment. A tap skips it.
 function hzOpening() {
-  const full = data.settings.hzOpened !== today();
-  const el = document.createElement('div'); el.className = 'hz-open' + (full ? ' full' : ' quick'); el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Hephzibah');
+  const okey = 'hzOpened' + (window.DT_LANG || ''), logoFirst = !!window.DT_LANG;   // /korean/ and /english/: the name first, then the verse
+  const full = data.settings[okey] !== today();
+  const el = document.createElement('div'); el.className = 'hz-open' + (full ? ' full' : ' quick') + (logoFirst ? ' lf' : ''); el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Hephzibah');
   el.innerHTML = `${full ? `<div class="hz-o1"><p class="hz-overse">${t('hz.verse')}</p><p class="hz-oref">${t('hz.ref')}</p></div>` : ''}
     <div class="hz-o2"><div class="hz-omark">Hephzibah</div></div><p class="hz-ofoot">© 2026 Daily Journey, Inc.</p>`;
   document.body.appendChild(el);
-  const hide = () => { if (el.classList.contains('out')) return; el.classList.add('out'); data.settings.hzOpened = today(); save(true); setTimeout(() => el.remove(), 900); };
+  const hide = () => { if (el.classList.contains('out')) return; el.classList.add('out'); data.settings[okey] = today(); save(true); setTimeout(() => el.remove(), 900); };
   el.addEventListener('click', hide);
   setTimeout(hide, full ? 7200 : 1700);
 }

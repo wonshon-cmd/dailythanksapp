@@ -182,6 +182,11 @@ hz_html = hz_html.replace('<meta property="og:title" content="daily journey">', 
 hz_html = hz_html.replace('family=Noto+Sans+KR:wght@300;400;500;600', 'family=Noto+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@300;400')
 (hz_dir / 'index.html').write_text(hz_html)
 copy_core(hz_dir)
+# one language each: dailyjourney.org/hephzibah/korean/ and /english/ (the name first, then Isaiah 62:4); the files come from /hephzibah/
+for sub, lg_, hl in (('korean', 'ko', 'ko'), ('english', 'en', 'en')):
+    d_ = hz_dir / sub; d_.mkdir(exist_ok=True)
+    h_ = hz_html.replace('window.DT_SHELL = "chat";', f'window.DT_SHELL = "chat"; window.DT_LANG = "{lg_}";').replace('<head>', '<head>\n<base href="/hephzibah/">', 1).replace('<html lang="ko">', f'<html lang="{hl}">', 1)
+    (d_ / 'index.html').write_text(h_)
 # daily bible website: dailyjourney.org/dailybible/ (site/dailybible.html + brand files from tools/bible-brand.cjs)
 db_site = WEB / 'dailybible'
 shutil.copytree(ROOT / 'brand' / 'daily-bible' / 'web', db_site, dirs_exist_ok=True)   # icon, favicon, og image, app screenshots
