@@ -24,6 +24,7 @@ python3 tools/build-live.py <dailybible 저장소 경로>   # 공개 사이트 �
 
 ## 지켜야 할 것 (사용자 요청)
 - 완전 하얀 · 미니멀 · 회색 알약 버튼. 노란색 X. "AI"라는 말 어디에도 쓰지 않기.
+  - 예외: "N명에게 닿았어요" 옆 작은 빛만 은은한 노란색 (2026-11).
 - 개인 데이터는 운영자도 못 보게(기기에서 잠근 뒤 저장). 공개로 표시하지 않은 남의 글은 공유/캡처 막기.
 - Supabase는 **Project URL + anon(publishable) 키만** 받기. service_role / secret 키는 절대 받지 않기.
 - "특허 출원 중" 표시는 실제 출원 전까지 끄기 (`content/content.json` `ipNotice.show: false`).
