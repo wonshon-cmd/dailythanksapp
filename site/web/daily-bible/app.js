@@ -7002,16 +7002,10 @@ function hzTop() {
 function renderChat() {
   document.body.classList.add('hz');
   hzTop();
-  if (hz.built && hzStream()) return hzRefresh();
-  hz.built = true; hz.live = {};
-  main.innerHTML = `<div class="hz-chat"><div class="hz-stream" id="hz-stream"></div>
-    <form class="hz-box" id="hz-box"><textarea id="hz-q" rows="1" enterkeyhint="send" placeholder="${esc(t('hz.ph'))}"></textarea>
-    <button class="hz-send" type="submit" aria-label="${esc(t('hz.send'))}">${icon('up')}</button></form></div>`;
-  const q = $('#hz-q'), f = $('#hz-box');
-  q.addEventListener('input', () => { q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 132) + 'px'; });
-  q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } });
-  f.addEventListener('submit', e => { e.preventDefault(); const v = q.value.trim(); if (!v) return; hzYou(v); q.value = ''; q.style.height = 'auto'; setTimeout(() => hzAnswer(v), 150); });
-  hzStart();
+  if (!data.settings.hzSetup) return hzSetup();
+  const key = lang() + curTr() + (data.settings.hzPlan || 'today');
+  if (hz.built && $('#hz-home') && hz.key === key) return hzRefresh();
+  hz.key = key; hzHome();
 }
 function hzStart() {
   if (!data.readDevo?.[today()]) return hzPassage('today', true);
@@ -7160,28 +7154,131 @@ function hzAnswer(text) {
   if (/^나$|기록|^me$|journey|camino/.test(s)) return hzMeCard();
   hzMe(hzChips([[t('hz.again'), 'again'], [t('hz.contBtn'), 'cont'], [t('hz.moreThanks'), 'thanks'], [t('hz.prayAsk'), 'pray'], [t('hz.medAsk'), 'med'], [t('hz.groups'), 'groups']]));
 }
+/* Hephzibah without a chat: pick what's needed to begin (language, translation, how to read, name), then just the Word.
+   One verse per slide, up and down; a faint row of icons underneath: thanks · prayer · reflection · community. */
+Object.assign(STR.ko, { 'hz.qLang': "언어", 'hz.qTr': "역본", 'hz.qPlan': "읽기", 'hz.qName': "이름", 'hz.pToday': "오늘의 본문", 'hz.pCont': "처음부터 통독", 'hz.pResume': "이어 읽기 · {r}", 'hz.go': "시작하기", 'hz.skip': "나중에",
+  'hz.kThanks': "감사", 'hz.kPray': "기도", 'hz.kMed': "묵상", 'hz.kGroup': "공동체", 'hz.next': "다음", 'hz.saved': "저장했어요", 'hz.redo': "처음 설정" });
+Object.assign(STR.en, { 'hz.qLang': "Language", 'hz.qTr': "Translation", 'hz.qPlan': "Reading", 'hz.qName': "Name", 'hz.pToday': "Today’s passage", 'hz.pCont': "Read through", 'hz.pResume': "Keep reading · {r}", 'hz.go': "Begin", 'hz.skip': "Later",
+  'hz.kThanks': "Thanks", 'hz.kPray': "Prayer", 'hz.kMed': "Reflect", 'hz.kGroup': "Community", 'hz.next': "Next", 'hz.saved': "Saved", 'hz.redo': "Set up again" });
+Object.assign(STR.es, { 'hz.qLang': "Idioma", 'hz.qTr': "Traducción", 'hz.qPlan': "Lectura", 'hz.qName': "Nombre", 'hz.pToday': "Pasaje de hoy", 'hz.pCont': "Leer toda la Biblia", 'hz.pResume': "Seguir · {r}", 'hz.go': "Comenzar", 'hz.skip': "Más tarde",
+  'hz.kThanks': "Gracias", 'hz.kPray': "Oración", 'hz.kMed': "Reflexión", 'hz.kGroup': "Comunidad", 'hz.next': "Siguiente", 'hz.saved': "Guardado", 'hz.redo': "Configurar de nuevo" });
+
+const HZ_STEPS = ['lang', 'tr', 'plan', 'name'];
+function hzSetup() {
+  hz.built = false; hz.step = hz.step || 'lang';
+  const st = hz.step, i = HZ_STEPS.indexOf(st), opt = (label, id, on) => `<button class="hz-opt${on ? ' on' : ''}" data-action="hz" data-id="set|${id}">${esc(label)}${on ? hzCk : ''}</button>`;
+  let body = '';
+  if (st === 'lang') body = LANGS.map(([id, label]) => opt(label, 'lang|' + id, lang() === id)).join('');
+  if (st === 'tr') body = Object.keys(TR_NAME).filter(id => (TR_LANG[id] || 'en') === lang()).map(id => opt(TR_NAME[id], 'tr|' + id, curTr() === id)).join('');
+  if (st === 'plan') { const r = data.reading, resume = r && (r.b > 1 || r.c > 1);
+    body = opt(t('hz.pToday'), 'plan|today', (data.settings.hzPlan || 'today') === 'today') + (resume ? opt(t('hz.pResume').replace('{r}', refText({ b: r.b, c: r.c })), 'plan|cont', data.settings.hzPlan === 'cont') : '') + opt(t('hz.pCont'), 'plan|start', false); }
+  if (st === 'name') body = `<form id="hz-nf" class="hz-nf"><input id="hz-nin" class="hz-nin" maxlength="30" autocomplete="name" value="${esc(data.settings.myName || '')}" placeholder="${esc(t('hz.qName'))}">
+    <button class="hz-opt go" type="submit">${t('hz.go')}</button><button class="hz-skip" type="button" data-action="hz" data-id="set|done">${t('hz.skip')}</button></form>`;
+  main.innerHTML = `<div class="hz-setup"><div class="hz-dots">${HZ_STEPS.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
+    <p class="hz-q">${t({ lang: 'hz.qLang', tr: 'hz.qTr', plan: 'hz.qPlan', name: 'hz.qName' }[st])}</p><div class="hz-opts">${body}</div>
+    ${i > 0 ? `<button class="hz-back" data-action="hz" data-id="set|back" aria-label="back">${icon('chevron')}</button>` : ''}</div>`;
+  $('#hz-nf')?.addEventListener('submit', e => { e.preventDefault(); const n = $('#hz-nin').value.trim(); if (n) setMyName(n); hzSetupDone(); });
+}
+function hzSetupDone() { data.settings.hzSetup = true; hz.step = null; save(true); hz.built = false; render(); }
+function hzSet(kind, v) {
+  const next = () => { hz.step = HZ_STEPS[HZ_STEPS.indexOf(hz.step) + 1]; };
+  if (kind === 'back') { hz.step = HZ_STEPS[Math.max(0, HZ_STEPS.indexOf(hz.step) - 1)]; return render(); }
+  if (kind === 'done') return hzSetupDone();
+  if (kind === 'lang') { next(); return lang() === v ? render() : setLang(v); }
+  if (kind === 'tr') { if (TR_NAME[v]) { data.settings.bibleTr = v; data.settings.trLang = lang(); } next(); save(true); return render(); }
+  if (kind === 'plan') { if (v === 'start') { data.reading = { b: 1, c: 1, v: 1 }; v = 'cont'; } data.settings.hzPlan = v; next(); save(true); return render(); }
+}
+
+function hzHome() {
+  hz.built = true; hz.live = {};
+  main.innerHTML = `<div class="hz-home" id="hz-home"><div class="hz-verse hz-full" id="hz-verse"><div class="hz-reel" id="hz-reel"></div>
+      <div class="hz-vbar"><span class="hz-n"></span><span class="hz-down">${icon('down')}</span><button class="hz-ok" data-action="hz" data-id="nextch">${hzCk}<span></span></button></div></div>
+    <nav class="hz-dock">${[['thanks', 'sun', 'hz.kThanks'], ['prayer', 'pray', 'hz.kPray'], ['meditation', 'pencil', 'hz.kMed'], ['group', 'people', 'hz.kGroup']]
+      .map(([k, ic, l]) => `<button data-action="hz" data-id="${k === 'group' ? 'feed' : 'write|' + k}">${icon(ic)}<span>${t(l)}</span></button>`).join('')}</nav></div>`;
+  hzLoad(data.settings.hzPlan === 'cont' ? 'cont' : 'today');
+}
+async function hzLoad(kind) {
+  hz.kind = kind;
+  const reel = $('#hz-reel'), box = $('#hz-verse'), n = box?.querySelector('.hz-n'), okLabel = box?.querySelector('.hz-ok span'); if (!reel) return;
+  box.classList.remove('done');
+  const r0 = kind === 'cont' ? { b: data.reading?.b || 1, c: data.reading?.c || 1 } : todaysPassage(data.groups[0]?.id)?.ref; if (!r0) return;
+  reel.innerHTML = `<div class="hz-slide"><p class="hz-t hz-hint">…</p></div>`;
+  let vs = [];
+  try {
+    for (let c = r0.c; c <= (r0.c2 > r0.c ? r0.c2 : r0.c); c++) {
+      let ch = (await fetchChapter(r0.b, c)).map(x => ({ ...x, c }));
+      if (kind !== 'cont' && r0.v) ch = ch.filter(x => r0.c2 > r0.c ? (c === r0.c ? x.v >= r0.v : c === r0.c2 ? x.v <= r0.e2 : true) : x.v >= r0.v && x.v <= (r0.v2 || r0.v));
+      vs = vs.concat(ch);
+    }
+  } catch { reel.innerHTML = `<div class="hz-slide"><button class="hz-retry" data-action="hz" data-id="reload">${icon('reset')}</button></div>`; return; }
+  if (!vs.length || $('#hz-reel') !== reel) return;
+  reel.innerHTML = vs.map(x => `<div class="hz-slide"><p class="hz-t">${esc(x.text)}</p><p class="hz-r">${esc(refText({ b: r0.b, c: x.c, v: x.v, v2: x.v }))}</p></div>`).join('');
+  reel.scrollTop = 0; n.textContent = `1 / ${vs.length}`;
+  okLabel.textContent = kind === 'cont' ? (nextChapter(r0.b, r0.c) ? refText({ b: nextChapter(r0.b, r0.c)[0], c: nextChapter(r0.b, r0.c)[1] }) : '') : t('hz.done');
+  let fired = false;
+  const done = () => { if (fired) return; fired = true; box.classList.add('done');
+    if (kind === 'cont') { const k = readKey(r0.b, r0.c); data.readDone = data.readDone || []; if (!data.readDone.includes(k)) data.readDone.push(k);
+      data.readLog = data.readLog || {}; data.readLog[k] = today(); if (!data.rtStart) data.rtStart = today();
+      const nx = nextChapter(r0.b, r0.c); if (nx) data.reading = { b: nx[0], c: nx[1], v: 1, at: new Date().toISOString() }; }
+    else markDevoRead();
+    save(true); };
+  reel.addEventListener('scroll', () => { const i = Math.round(reel.scrollTop / Math.max(1, reel.clientHeight)); n.textContent = `${i + 1} / ${vs.length}`; if (i >= vs.length - 1) done(); }, { passive: true });
+  if (vs.length === 1) setTimeout(done, 1500);
+}
+
+// a quiet full-screen panel (writing, community, me) with a faint ✕
+function hzPanel(html, after) {
+  $('#hz-panel')?.remove();
+  const el = document.createElement('div'); el.className = 'hz-panel'; el.id = 'hz-panel';
+  el.innerHTML = `<button class="hz-x" data-action="hz" data-id="x" aria-label="${esc(t('aria.close'))}">${icon('x')}</button><div class="hz-pbody">${html}</div>`;
+  $('#hz-home')?.appendChild(el) || main.appendChild(el); after && after(el);
+}
+function hzWrite(kind) {
+  const ref = todaysPassage(data.groups[0]?.id)?.ref, gs = data.groups.filter(g => !g.pending);
+  hz.to = hz.to && (hz.to === 'private' || hz.to === 'public' || gs.some(g => 'g:' + g.id === hz.to)) && !(kind === 'prayer' && hz.to === 'public') ? hz.to : gs[0] ? 'g:' + gs[0].id : 'private';
+  const whoBtns = () => [...gs.map(g => ['g:' + g.id, 'people', L(g.name)]), kind === 'prayer' ? null : ['public', 'globe', t('hz.all')], ['private', 'lock', t('hz.onlyMe')]].filter(Boolean)
+    .map(([id, ic, l]) => `<button class="hz-to${hz.to === id ? ' on' : ''}" data-action="hz" data-id="to|${esc(id)}">${icon(ic)}<span>${esc(l)}</span></button>`).join('');
+  hzPanel(`<p class="hz-plabel">${t({ thanks: 'hz.kThanks', prayer: 'hz.kPray', meditation: 'hz.kMed' }[kind])}${kind === 'meditation' && ref ? ' · ' + esc(refText(ref)) : ''}</p>
+    <textarea id="hz-w" class="hz-w" maxlength="1500" rows="6" data-kind="${kind}"></textarea>
+    <div class="hz-whos" id="hz-whos">${whoBtns()}</div><button class="hz-save" data-action="hz" data-id="save|${kind}" aria-label="${esc(t('save'))}">${icon('check')}</button>`, () => setTimeout(() => $('#hz-w')?.focus(), 60));
+  hz.whoBtns = whoBtns;
+}
+function hzSave(kind) {
+  const text = ($('#hz-w')?.value || '').trim(); if (!text) return $('#hz-w')?.focus();
+  const go = () => { hzPost(kind === 'thanks' ? 'today' : kind, text, hz.to, kind === 'meditation' ? { ref: todaysPassage(data.groups[0]?.id)?.ref } : {}); $('#hz-panel')?.remove(); toast(t('hz.saved')); };
+  if (hz.to !== 'private' && !nameOk()) return needName(() => { close(); go(); });
+  go();
+}
+function hzFeedPanel() {
+  const gs = data.groups.filter(g => !g.pending);
+  hzPanel(`<div class="hz-feed">${hzLive('feed', hzFeedHtml)}</div>
+    <div class="hz-row">${[...gs.slice(0, 2).map(g => [L(g.name), g.id, 'invite-group', 'userplus']), [t('hz.newGroup'), '', 'new-group', 'plus'], [t('hz.code'), '', 'mc-code', 'copy']]
+      .map(([l, id, a, ic]) => `<button data-action="${a}" data-id="${esc(id)}">${icon(ic)}<span>${esc(l)}</span></button>`).join('')}</div>`);
+}
+function hzMePanel() {
+  hzPanel(hzLive('me', () => `<button class="hz-pname" data-action="hz" data-id="name">${esc(data.settings.myName || t('nm.add'))}</button>
+    <ul class="hz-list"><li>${hzCk}<span>${data.readDevo?.[today()] ? t('hz.todayOk') : t('hz.todayNo')}</span></li><li>${hzCk}<span>${t('hz.streak').replace('{n}', liveStreak())}</span></li><li>${hzCk}<span>${t('hz.rt').replace('{n}', (data.readDone || []).length)}</span></li></ul>
+    <div class="hz-row">${[[t('hz.tr'), 'tr', 'hz', 'languages'], [t('hz.settings'), '', 'settings', 'settings'], CLOUD && !Cloud.on() ? [t('hz.login'), '', 'wl-open', 'user'] : null, [t('hz.redo'), 'redo', 'hz', 'reset'], [t('hz.classic'), 'classic', 'hz', 'maximize']]
+      .filter(Boolean).map(([l, id, a, ic]) => `<button data-action="${a}" data-id="${esc(id)}">${icon(ic)}<span>${esc(l)}</span></button>`).join('')}</div>`));
+}
+
 actions.hz = raw => {
-  const [what, arg] = String(raw || '').split('|');
-  const b = document.activeElement?.closest?.('.hz-chips'); if (b && !['me', 'name', 'tr'].includes(what)) b.classList.add('used');
-  const label = { again: t('hz.again'), cont: t('hz.contBtn'), thanks: t('hz.moreThanks'), pray: t('hz.prayAsk'), med: t('hz.medAsk'), feed: t('hz.show'), groups: t('hz.groups'), later: t('hz.later'), one: t('hz.one') }[what];
-  if (what === 'to') hzYou(arg === 'public' ? t('hz.all') : arg === 'private' ? t('hz.onlyMe') : L(data.groups.find(g => 'g:' + g.id === arg)?.name)); else if (what === 'who') hzYou(t('hz.fin')); else if (label) hzYou(label);
-  if (what === 'again') return hzPassage('today');
-  if (what === 'cont') return hzPassage('cont');
-  if (what === 'thanks') { hz.mode = 'thanks'; hz.thanks = []; return hzMe(`<p>${t('hz.ask')}</p>`, () => $('#hz-q')?.focus()); }
-  if (what === 'one') { hz.mode = 'thanks'; return setTimeout(() => $('#hz-q')?.focus(), 50); }
-  if (what === 'who') return hzWho(arg || 'today');
-  if (what === 'to') return hzSend(arg);
-  if (what === 'pray') return hzAsk('pray');
-  if (what === 'med') return hzAsk('med');
-  if (what === 'feed') return hzFeed();
-  if (what === 'groups') return hzGroups();
-  if (what === 'later') { hz.mode = 'idle'; return hzMe(`<p>${t('hz.end')}</p>` + hzChips([[t('hz.again'), 'again'], [t('hz.contBtn'), 'cont'], [t('hz.prayAsk'), 'pray']])); }
-  if (what === 'me') return hzMeCard();
+  raw = String(raw || ''); const [what, a, b] = raw.split('|');
+  if (what === 'set') return hzSet(a, b);
+  if (what === 'write') return hzWrite(a);
+  if (what === 'to') { hz.to = raw.slice(3); const w = $('#hz-whos'); if (w && hz.whoBtns) w.innerHTML = hz.whoBtns(); return; }
+  if (what === 'save') return hzSave(a);
+  if (what === 'feed') return hzFeedPanel();
+  if (what === 'me') return hzMePanel();
+  if (what === 'x') return $('#hz-panel')?.remove();
+  if (what === 'nextch') { if (hz.kind === 'cont') hzLoad('cont'); return; }
+  if (what === 'reload') return hzLoad(hz.kind || 'today');
   if (what === 'name') return hzName();
   if (what === 'tr') return trSheet();
-  if (what === 'classic') { location.href = '/daily-bible/'; }
+  if (what === 'redo') { data.settings.hzSetup = false; hz.step = 'lang'; hz.built = false; return render(); }
+  if (what === 'classic') location.href = '/daily-bible/';
 };
-document.addEventListener('dt:signed-in', () => { if (CHAT && hz.built) setTimeout(() => hzMe(`<p>${t('hz.signedIn')}</p>`), 300); });
+document.addEventListener('dt:signed-in', () => { if (CHAT && hz.built) setTimeout(hzRefresh, 300); });
 
 // The opening: Hephzibah, then Isaiah 62:4. The whole thing the first time each day; after that only a moment.
 function hzOpening() {
