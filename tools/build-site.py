@@ -173,6 +173,15 @@ import json as _json
 shutil.copy(ROOT / 'brand' / 'og-dj.png', WEB / 'og-dj.png')
 shutil.copy(ROOT / 'brand' / 'og-dj.png', WEB / 'og-journey.png')   # the old preview address too (KakaoTalk may still ask for it)
 copy_core(bb_dir)
+# Hephzibah: dailyjourney.org/hephzibah/ — the same app (same account, same records on this site) shown as one conversation
+hz_dir = WEB / 'hephzibah'; hz_dir.mkdir(exist_ok=True)
+for f in ('styles.css', 'app.js', 'qrcode.js'): shutil.copy(ROOT / f, hz_dir / f)
+hz_html = bb_html.replace('window.DT_BRAND = "journey";', 'window.DT_BRAND = "journey"; window.DT_SHELL = "chat";')
+hz_html = hz_html.replace('<title>Daily Journey · 말씀을 매일</title>', '<title>Hephzibah</title>').replace('content="Daily Journey"', 'content="Hephzibah"')
+hz_html = hz_html.replace('<meta property="og:title" content="daily journey">', '<meta property="og:title" content="Hephzibah">').replace('content="With your community, one slide at a time · 매일 한 장, 공동체와 함께"', 'content="My delight is in you · Isaiah 62:4"')
+hz_html = hz_html.replace('family=Noto+Sans+KR:wght@300;400;500;600', 'family=Noto+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@300;400')
+(hz_dir / 'index.html').write_text(hz_html)
+copy_core(hz_dir)
 # daily bible website: dailyjourney.org/dailybible/ (site/dailybible.html + brand files from tools/bible-brand.cjs)
 db_site = WEB / 'dailybible'
 shutil.copytree(ROOT / 'brand' / 'daily-bible' / 'web', db_site, dirs_exist_ok=True)   # icon, favicon, og image, app screenshots
