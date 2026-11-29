@@ -7333,6 +7333,7 @@ function hzImm() {   // after the main app draws the full screen: the name, size
   const tr = document.querySelector('.imm-tr');
   if (tr) { tr.querySelector('.imm-lang')?.remove(); if (!tr.querySelector('.imm-me')) tr.insertAdjacentHTML('beforeend', `<button class="imm-me" data-action="hz" data-id="me" aria-label="${esc(t('hz.me'))}">${icon('user')}</button>`); }
   document.querySelector('.imm-plus')?.classList.toggle('due', hzCommits().some(k => !hzDid(k)));
+  hz.plusOpen = false;
 }
 const djWrite = actions['bible-write'];
 actions['bible-write'] = () => CHAT ? hzPlus() : djWrite();
@@ -7348,7 +7349,18 @@ function hzInsert(html) {
   return el;
 }
 const hzCard = (cls, inner) => `<article class="post card-page hz-inline ${cls}"><div class="card-inner">${inner}</div></article>`;
+// + opens; it turns into −, and − folds everything + brought in and goes back to where I was
+function hzPlusIcon(open) { const b = document.querySelector('.imm-plus'); if (!b) return; hz.plusOpen = open;
+  b.innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${open ? 'M5 12h14' : 'M12 5v14M5 12h14'}"/></svg>`; b.classList.toggle('open', open); }
+function hzFold() {
+  const sc = $('#feed-scroll'); if (sc) { sc.querySelectorAll('.hz-inline, [data-fv="hzlook"]').forEach(x => x.remove());
+    const back = hz.plusFrom && document.body.contains(hz.plusFrom) ? hz.plusFrom : null; if (back) sc.scrollTo({ top: back.offsetTop, behavior: 'smooth' }); }
+  document.activeElement?.blur?.(); hzPlusIcon(false);
+}
 function hzPlus() {
+  if (hz.plusOpen) return hzFold();
+  { const sc = $('#feed-scroll'); hz.plusFrom = sc && !sc.children[Math.round(sc.scrollTop / Math.max(1, sc.clientHeight))]?.classList.contains('hz-inline') ? sc.children[Math.round(sc.scrollTop / Math.max(1, sc.clientHeight))] : hz.plusFrom; }
+  hzPlusIcon(true);
   const items = [['thanks', 'sun', 'hz.kThanks'], ['prayer', 'pray', 'hz.kPray'], ['meditation', 'pencil', 'hz.kMed'], ['group', 'people', 'hz.kGroup'], ['look', 'book', 'hz.look'], ['note', 'note', 'hz.note']];
   hzInsert(hzCard('hz-choose', `<div class="hz-opts">${items.map(([k, ic, l]) => `<button class="hz-opt${hzCommits().includes(k) && !hzDid(k) ? ' due' : ''}" data-action="hz" data-id="pick|${k}">${icon(ic)}<span>${esc(t(l))}</span></button>`).join('')}</div>`));
 }
@@ -7418,6 +7430,7 @@ function hzGroupGo() {
   state.prevFeed = state.immFeed || 'public'; state.immFeed = 'group'; state.group = data.groups.find(g => !g.pending).id; state.groupKind = null; render(0);
 }
 function hzMeCardInline() {
+  { const sc = $('#feed-scroll'), cur = sc?.children[Math.round(sc.scrollTop / Math.max(1, sc.clientHeight))]; if (cur && !cur.classList.contains('hz-inline')) hz.plusFrom = cur; } hzPlusIcon(true);
   const row = (l, id, a, ic) => `<button data-action="${a}" data-id="${esc(id)}">${icon(ic)}<span>${esc(l)}</span></button>`;
   hzInsert(hzCard('hz-me-card', `<button class="hz-pname" data-action="hz" data-id="name">${esc(data.settings.myName || t('nm.add'))}</button>
     <ul class="hz-list hz-commit">${hzCommits().map(k => { const c = HZ_COMMIT.find(x => x[0] === k); return `<li class="${hzDid(k) ? 'ok' : ''}">${hzDid(k) ? hzCk : icon(c[2])}<span>${esc(t(c[1]))}</span></li>`; }).join('')}
