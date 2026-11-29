@@ -6959,6 +6959,16 @@ Object.assign(STR.es, { 'hz.iPray': "Oraré", 'hz.prayed': "Oré ✓", 'hz.ph': 
   'hz.meT': "Mi camino", 'hz.streak': "{n} días seguidos", 'hz.rt': "Lectura completa {n} / 1189", 'hz.todayOk': "Pasaje de hoy ✓", 'hz.todayNo': "Pasaje de hoy pendiente", 'hz.tr': "Cambiar traducción", 'hz.settings': "Ajustes", 'hz.classic': "Abrir la vista clásica", 'hz.name': "Cambiar mi nombre", 'hz.logout': "Cerrar sesión",
   'hz.begin': "Comenzar", 'hz.verse': "Serás llamada <em>Hephzibah</em> —<br>Mi deleite está en ti.", 'hz.ref': "Isaías 62:4" });
 
+// barely anything on screen: a word or two, icons, no explanations
+Object.assign(STR.ko, { 'hz.ph': "쓰기", 'hz.hi': "{g}{n}.", 'hz.cont': "{r}", 'hz.done': "다 읽었어요", 'hz.chDone': "{r}", 'hz.ask': "오늘의 감사는?", 'hz.more1': "좋아요", 'hz.more2': "또?", 'hz.more3': "또?", 'hz.one': "하나 더", 'hz.fin': "다 썼어요",
+  'hz.who': "누구와?", 'hz.all': "모두", 'hz.onlyMe': "나만", 'hz.shared': "{w}", 'hz.kept': "나만", 'hz.prayOk': "나눴어요", 'hz.end': "내일 만나요", 'hz.prayQ': "기도제목", 'hz.medQ': "{r}", 'hz.signedIn': "로그인했어요",
+  'hz.show': "오늘의 나눔", 'hz.again': "말씀", 'hz.contBtn': "이어 읽기", 'hz.prayAsk': "기도", 'hz.medAsk': "묵상", 'hz.moreThanks': "감사", 'hz.groups': "공동체", 'hz.none': "아직 없어요", 'hz.noGroups': "아직 없어요", 'hz.newGroup': "만들기", 'hz.code': "코드", 'hz.invite': "{g}", 'hz.name': "이름", 'hz.tr': "역본", 'hz.classic': "기존 화면", 'hz.later': "나중에" });
+Object.assign(STR.en, { 'hz.ph': "Write", 'hz.hi': "{g}{n}.", 'hz.cont': "{r}", 'hz.done': "Read", 'hz.chDone': "{r}", 'hz.ask': "What are you thankful for?", 'hz.more1': "Lovely", 'hz.more2': "More?", 'hz.more3': "More?", 'hz.one': "One more", 'hz.fin': "Done",
+  'hz.who': "With whom?", 'hz.all': "Everyone", 'hz.onlyMe': "Only me", 'hz.shared': "{w}", 'hz.kept': "Only me", 'hz.prayOk': "Shared", 'hz.end': "See you tomorrow", 'hz.prayQ': "Prayer request", 'hz.medQ': "{r}", 'hz.signedIn': "Signed in",
+  'hz.show': "Today", 'hz.again': "Passage", 'hz.contBtn': "Keep reading", 'hz.prayAsk': "Pray", 'hz.medAsk': "Reflect", 'hz.moreThanks': "Thanks", 'hz.groups': "Community", 'hz.none': "Nothing yet", 'hz.noGroups': "Nothing yet", 'hz.newGroup': "New", 'hz.code': "Code", 'hz.invite': "{g}", 'hz.name': "Name", 'hz.tr': "Translation", 'hz.classic': "Classic view", 'hz.later': "Later" });
+Object.assign(STR.es, { 'hz.ph': "Escribe", 'hz.hi': "{g}{n}.", 'hz.cont': "{r}", 'hz.done': "Leído", 'hz.chDone': "{r}", 'hz.ask': "¿Por qué das gracias hoy?", 'hz.more1': "Qué bien", 'hz.more2': "¿Más?", 'hz.more3': "¿Más?", 'hz.one': "Una más", 'hz.fin': "Listo",
+  'hz.who': "¿Con quién?", 'hz.all': "Todos", 'hz.onlyMe': "Solo yo", 'hz.shared': "{w}", 'hz.kept': "Solo yo", 'hz.prayOk': "Compartido", 'hz.end': "Hasta mañana", 'hz.prayQ': "Petición", 'hz.medQ': "{r}", 'hz.signedIn': "Sesión iniciada",
+  'hz.show': "Hoy", 'hz.again': "Pasaje", 'hz.contBtn': "Seguir leyendo", 'hz.prayAsk': "Orar", 'hz.medAsk': "Reflexión", 'hz.moreThanks': "Gracias", 'hz.groups': "Comunidad", 'hz.none': "Aún nada", 'hz.noGroups': "Aún nada", 'hz.newGroup': "Nueva", 'hz.code': "Código", 'hz.invite': "{g}", 'hz.name': "Nombre", 'hz.tr': "Traducción", 'hz.classic': "Vista clásica", 'hz.later': "Más tarde" });
 const hz = { mode: 'idle', thanks: [], built: false, live: {} };
 const hzCk = '<svg class="hz-ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const hzStream = () => $('#hz-stream');
@@ -6972,7 +6982,10 @@ function hzMe(html, after) {
   return d;
 }
 // gray pills; each one runs actions.hz('<what>|<id>') — or any of the app's own actions (data-action)
-const hzChips = list => `<div class="hz-chips">${list.filter(Boolean).map(([label, what, act]) => `<button data-action="${act || 'hz'}" data-id="${esc(what)}">${esc(label)}</button>`).join('')}</div>`;
+const HZ_IC = { again: 'book', cont: 'chevron', thanks: 'sun', pray: 'pray', med: 'pencil', feed: 'people', groups: 'people', one: 'plus', who: 'check', later: 'moon', me: 'user', name: 'pencil', tr: 'languages', classic: 'maximize',
+  'to|public': 'globe', 'to|private': 'lock', 'wl-open': 'user', settings: 'settings', 'invite-group': 'userplus', 'new-group': 'plus', 'mc-code': 'copy' };
+const hzChips = list => `<div class="hz-chips">${list.filter(Boolean).map(([label, what, act]) => { const ic = HZ_IC[act] || HZ_IC[what] || HZ_IC[String(what).split('|')[0]] || (String(what).startsWith('to|g:') ? 'people' : '');
+  return `<button data-action="${act || 'hz'}" data-id="${esc(what)}">${ic ? icon(ic) : ''}<span>${esc(label)}</span></button>`; }).join('')}</div>`;
 // cards that stay current (hearts, "I prayed", counts): redrawn whenever the app re-renders
 function hzLive(key, fn) { hz.live[key] = fn; return `<div class="hz-live" data-live="${key}">${fn()}</div>`; }
 function hzRefresh() { document.querySelectorAll('.hz-live').forEach(el => { const f = hz.live[el.dataset.live]; if (f) el.innerHTML = f(); }); hzTop(); }
@@ -6982,8 +6995,8 @@ const hzGreet = () => { const h = new Date().getHours(); return t(h < 11 ? 'hz.m
 function hzTop() {
   const top = document.querySelector('.topbar'); if (!top) return;
   const html = `<span class="hz-mark" aria-label="Hephzibah">Hephzibah</span><span class="hz-tools">
-    <button class="hz-pill" data-action="lang-menu">${esc(LANGS.find(x => x[0] === lang())?.[1] || '')}</button>
-    <button class="hz-pill" data-action="hz" data-id="me">${t('hz.me')}</button></span>`;
+    <button class="hz-pill" data-action="lang-menu" aria-label="${esc(t('aria.lang'))}">${icon('globe')}</button>
+    <button class="hz-pill" data-action="hz" data-id="me" aria-label="${esc(t('hz.me'))}">${icon('user')}</button></span>`;
   if (top.dataset.hz !== lang() + Cloud.on()) { top.innerHTML = html; top.dataset.hz = lang() + Cloud.on(); }
 }
 function renderChat() {
@@ -7006,7 +7019,7 @@ function hzStart() {
     + hzChips([[t('hz.contBtn'), 'cont'], [t('hz.moreThanks'), 'thanks'], [t('hz.prayAsk'), 'pray'], [t('hz.feedT'), 'feed']]));
   if (CLOUD && !Cloud.on()) hzLoginNudge();
 }
-function hzLoginNudge() { hzMe(`<p class="hz-hint">${t('hz.needLogin')}</p>` + hzChips([[t('hz.login'), '', 'wl-open']])); }
+function hzLoginNudge() { hzMe(hzChips([[t('hz.login'), '', 'wl-open']])); }
 
 /* 1) today's passage (or keep reading the Bible in order): one verse per slide, up and down */
 function hzPassage(kind, first) {
@@ -7015,7 +7028,7 @@ function hzPassage(kind, first) {
   if (!ref) return;
   const r0 = kind === 'cont' ? { b: ref.b, c: ref.c } : ref;
   const lead = kind === 'cont' ? t('hz.cont').replace('{r}', refText({ b: ref.b, c: ref.c })) : t('hz.hi').replace('{g}', hzGreet()).replace('{n}', hzFirst() ? ', ' + hzFirst() : '');
-  hzMe(`<p>${esc(lead)} <span class="hz-hint">${t('hz.swipe')}</span></p>
+  hzMe(`<p>${esc(lead)}</p>
     <div class="hz-verse"><div class="hz-reel"><div class="hz-slide"><p class="hz-t hz-hint">${t('hz.loading')}</p></div></div>
     <div class="hz-vbar"><span class="hz-n"></span><span class="hz-down">${icon('down')}</span><span class="hz-ok">${hzCk}${t('hz.read')}</span></div></div>`, async d => {
     const reel = d.querySelector('.hz-reel'), n = d.querySelector('.hz-n'), box = d.querySelector('.hz-verse');
@@ -7053,13 +7066,13 @@ function hzAfterRead(msg, quiet) {
 /* 2) a few lines of thanks, then who sees them */
 function hzAskThanks() {
   hz.mode = 'thanks'; hz.thanks = [];
-  hzMe(`<p>${hzCk.replace('hz-ck', 'hz-ck hz-ck-in')}${t('hz.done')}</p><p>${t('hz.ask')}</p><p class="hz-hint">${t('hz.askEx')}</p>`, () => $('#hz-q')?.focus());
+  hzMe(`<p>${hzCk.replace('hz-ck', 'hz-ck hz-ck-in')}${t('hz.done')}</p><p>${t('hz.ask')}</p>`, () => $('#hz-q')?.focus());
 }
 function hzThanksLine(text) {
   hz.thanks.push(text.slice(0, 300));
   document.querySelectorAll('.hz-tmsg .hz-card, .hz-tmsg .hz-chips').forEach(x => x.remove());   // only the newest list stays
   const m = t(hz.thanks.length === 1 ? 'hz.more1' : hz.thanks.length === 2 ? 'hz.more2' : 'hz.more3');
-  hzMe(`<p>${m}</p><div class="hz-card"><h4>${t('hz.myThanks')}</h4><ul class="hz-list">${hz.thanks.map(x => `<li>${hzCk}<span>${esc(x)}</span></li>`).join('')}</ul></div>`
+  hzMe(`<p>${m}</p><div class="hz-card"><ul class="hz-list">${hz.thanks.map(x => `<li>${hzCk}<span>${esc(x)}</span></li>`).join('')}</ul></div>`
     + hzChips([[t('hz.one'), 'one'], [t('hz.fin'), 'who|today']]), d => d.classList.add('hz-tmsg'));
 }
 function hzWho(kind) {
@@ -7083,7 +7096,7 @@ function hzSend(to) {
     hz.draft = ''; hz.mode = 'idle';
     const name = vis.scope === 'group' ? L(data.groups.find(g => g.id === vis.group)?.name) : t('hz.all');
     const said = kind === 'prayer' ? t('hz.prayOk') : vis.scope === 'private' ? t('hz.kept') : t('hz.shared').replace('{w}', name);
-    hzMe(`<p>${esc(said)}</p>${vis.scope !== 'private' && CLOUD && !Cloud.on() ? `<p class="hz-hint">${t('hz.needLogin')}</p>` + hzChips([[t('hz.login'), '', 'wl-open']]) : ''}<p>${t('hz.see')}</p>` + hzChips([[t('hz.show'), 'feed'], [t('hz.later'), 'later']]));
+    hzMe(`<p>${esc(said)}</p>` + hzChips([[t('hz.show'), 'feed'], vis.scope !== 'private' && CLOUD && !Cloud.on() ? [t('hz.login'), '', 'wl-open'] : null, [t('hz.later'), 'later']]));
   };
   if (to !== 'private' && !nameOk()) return needName(() => { close(); go(); });   // others will see it: the name, once
   go();
@@ -7103,17 +7116,17 @@ function hzFeedHtml() {
 }
 function hzFeed() {
   hz.mode = 'idle';
-  hzMe(`<div class="hz-card"><h4>${t('hz.feedT')}</h4>${hzLive('feed' + Date.now(), hzFeedHtml)}</div><p style="margin-top:14px">${t('hz.end')}</p>`
+  hzMe(`<div class="hz-card">${hzLive('feed' + Date.now(), hzFeedHtml)}</div>`
     + hzChips([[t('hz.again'), 'again'], [t('hz.contBtn'), 'cont'], [t('hz.prayAsk'), 'pray']]));
 }
 function hzGroups() {
   const gs = data.groups.filter(g => !g.pending);
-  hzMe(`<div class="hz-card"><h4>${t('hz.groups')}</h4>${gs.length ? `<ul class="hz-list">${gs.map(g => `<li>${icon('people')}<span>${esc(L(g.name))}</span></li>`).join('')}</ul>` : `<p class="hz-hint" style="margin:0">${t('hz.noGroups')}</p>`}</div>`
+  hzMe(`<div class="hz-card">${gs.length ? `<ul class="hz-list">${gs.map(g => `<li>${icon('people')}<span>${esc(L(g.name))}</span></li>`).join('')}</ul>` : `<p class="hz-hint" style="margin:0">${t('hz.noGroups')}</p>`}</div>`
     + hzChips([...gs.slice(0, 3).map(g => [t('hz.invite').replace('{g}', L(g.name)), g.id, 'invite-group']), [t('hz.newGroup'), '', 'new-group'], [t('hz.code'), '', 'mc-code'], [t('hz.feedT'), 'feed']]));
 }
 function hzMeCard() {
   const rt = (data.readDone || []).length;
-  hzMe(() => `<div class="hz-card"><h4>${t('hz.meT')}</h4>
+  hzMe(() => `<div class="hz-card">
       <p class="hz-big">${esc(data.settings.myName || '')}</p>
       <ul class="hz-list"><li>${hzCk}<span>${data.readDevo?.[today()] ? t('hz.todayOk') : t('hz.todayNo')}</span></li>
       <li>${hzCk}<span>${t('hz.streak').replace('{n}', liveStreak())}</span></li><li>${hzCk}<span>${t('hz.rt').replace('{n}', rt)}</span></li></ul></div>`
@@ -7145,12 +7158,12 @@ function hzAnswer(text) {
   if (/로그인|login|sign in|iniciar/.test(s)) return actions['wl-open']();
   if (/설정|setting|ajuste/.test(s)) return actions.settings();
   if (/^나$|기록|^me$|journey|camino/.test(s)) return hzMeCard();
-  hzMe(`<p>${t('hz.help')}</p>` + hzChips([[t('hz.again'), 'again'], [t('hz.contBtn'), 'cont'], [t('hz.moreThanks'), 'thanks'], [t('hz.prayAsk'), 'pray'], [t('hz.medAsk'), 'med'], [t('hz.groups'), 'groups']]));
+  hzMe(hzChips([[t('hz.again'), 'again'], [t('hz.contBtn'), 'cont'], [t('hz.moreThanks'), 'thanks'], [t('hz.prayAsk'), 'pray'], [t('hz.medAsk'), 'med'], [t('hz.groups'), 'groups']]));
 }
 actions.hz = raw => {
   const [what, arg] = String(raw || '').split('|');
   const b = document.activeElement?.closest?.('.hz-chips'); if (b && !['me', 'name', 'tr'].includes(what)) b.classList.add('used');
-  const label = { again: t('hz.again'), cont: t('hz.contBtn'), thanks: t('hz.moreThanks'), pray: t('hz.prayAsk'), med: t('hz.medAsk'), feed: t('hz.show'), groups: t('hz.groups'), later: t('hz.later'), one: t('hz.one'), me: t('hz.me') }[what];
+  const label = { again: t('hz.again'), cont: t('hz.contBtn'), thanks: t('hz.moreThanks'), pray: t('hz.prayAsk'), med: t('hz.medAsk'), feed: t('hz.show'), groups: t('hz.groups'), later: t('hz.later'), one: t('hz.one') }[what];
   if (what === 'to') hzYou(arg === 'public' ? t('hz.all') : arg === 'private' ? t('hz.onlyMe') : L(data.groups.find(g => 'g:' + g.id === arg)?.name)); else if (what === 'who') hzYou(t('hz.fin')); else if (label) hzYou(label);
   if (what === 'again') return hzPassage('today');
   if (what === 'cont') return hzPassage('cont');
