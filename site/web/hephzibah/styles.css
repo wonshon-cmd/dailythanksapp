@@ -2188,3 +2188,47 @@ body.hz .hz-who { font-size: 12px; color: #B4B8BA; }
 body.hz .hz-m { margin-bottom: 20px; }
 body.hz .hz-send { background: none; }
 body.hz .hz-send svg { stroke: var(--faint); }
+/* Hephzibah, no chat: a few choices to begin, then just the Word and a faint row of icons */
+.hz-setup { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 34px 12vh; }
+.hz-dots { display: flex; gap: 6px; margin-bottom: 28px; }
+.hz-dots i { width: 5px; height: 5px; border-radius: 50%; background: #E4E4E2; } .hz-dots i.on { background: var(--ink); }
+.hz-q { margin: 0 0 18px; font-size: 13px; color: var(--faint); letter-spacing: .02em; }
+.hz-opts { display: flex; flex-direction: column; }
+.hz-opt { display: flex; align-items: center; justify-content: space-between; border: 0; background: none; padding: 14px 0; text-align: left; font: 300 22px/1.3 var(--sans); color: var(--ink); }
+html:is([lang="en"], [lang="es"]) .hz-opt { font: 400 23px/1.3 var(--serif); }
+.hz-opt .hz-ck { width: 18px; height: 18px; color: var(--sub); }
+.hz-opt.go { margin-top: 18px; font-size: 18px; justify-content: flex-start; }
+.hz-nin { border: 0; border-bottom: 1px solid #ECECEA; border-radius: 0; padding: 10px 0; font: 300 22px var(--sans); color: var(--ink); background: none; outline: none; width: 100%; min-height: 0; }
+.hz-nf { display: flex; flex-direction: column; }
+.hz-skip { align-self: flex-start; border: 0; background: none; padding: 6px 0; font-size: 13px; color: var(--faint); }
+.hz-back { position: absolute; left: 22px; top: 8px; border: 0; background: none; padding: 8px; transform: rotate(180deg); }
+.hz-back svg { width: 18px; height: 18px; stroke: #C2C5C7; fill: none; }
+.hz-home { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.hz-verse.hz-full { flex: 1; height: auto; min-height: 0; margin: 0; border: 0; border-radius: 0; }
+.hz-full .hz-slide { padding: 0 30px 56px; }
+.hz-full .hz-t { font-size: 23px; line-height: 1.8; }
+html:is([lang="en"], [lang="es"]) .hz-full .hz-t { font-size: 25px; }
+.hz-full .hz-vbar { left: 30px; right: 26px; bottom: 16px; }
+.hz-ok { border: 0; background: none; padding: 0; font: inherit; color: var(--sub); pointer-events: auto; }
+.hz-dock { flex: none; display: flex; justify-content: space-around; padding: 10px 18px calc(14px + env(safe-area-inset-bottom)); }
+.hz-dock button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: #B4B8BA; padding: 4px 8px; }
+.hz-dock svg { width: 21px; height: 21px; stroke: #B4B8BA; fill: none; stroke-width: 1.5; }
+.hz-retry { border: 0; background: none; align-self: center; } .hz-retry svg { width: 22px; height: 22px; stroke: var(--faint); fill: none; }
+.hz-panel { position: absolute; inset: 0; z-index: 5; background: #fff; display: flex; flex-direction: column; animation: hz-in .25s ease both; }
+.hz-x { position: absolute; right: 16px; top: 6px; border: 0; background: none; padding: 8px; z-index: 1; }
+.hz-x svg { width: 20px; height: 20px; stroke: #C2C5C7; fill: none; }
+.hz-pbody { flex: 1; min-height: 0; overflow-y: auto; padding: 46px 30px calc(24px + env(safe-area-inset-bottom)); scrollbar-width: none; display: flex; flex-direction: column; }
+.hz-plabel { margin: 0 0 10px; font-size: 13px; color: var(--faint); }
+body.hz .hz-w { flex: 1; min-height: 160px !important; border: 0; outline: 0; resize: none; padding: 0; font: 300 20px/1.8 var(--sans); color: var(--ink); background: none; box-shadow: none; }
+.hz-whos { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 14px 0 8px; }
+.hz-to { border: 0; background: none; padding: 6px 0; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: #B4B8BA; }
+.hz-to svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+.hz-to.on { color: var(--ink); }
+.hz-save { align-self: flex-end; border: 0; background: none; padding: 8px; } .hz-save svg { width: 24px; height: 24px; stroke: var(--ink); fill: none; stroke-width: 1.6; }
+.hz-row { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 18px; }
+.hz-row button { border: 0; background: none; padding: 6px 0; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--sub); }
+.hz-row svg { width: 15px; height: 15px; stroke: var(--faint); fill: none; stroke-width: 1.6; }
+.hz-pname { border: 0; background: none; padding: 0 0 12px; text-align: left; font: 300 26px var(--sans); color: var(--ink); }
+.hz-panel .hz-post { border-top: 0; padding: 10px 0; }
+body.hz .hz-full .hz-slide { padding: 0 30px 56px; }
+body.hz .hz-full .hz-vbar { left: 30px; right: 26px; }

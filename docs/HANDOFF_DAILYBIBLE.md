@@ -48,6 +48,11 @@ python3 tools/build-live.py <dailybible 저장소 경로>   # 공개 사이트 �
    지금은 웹 앱(`/daily-bible/`)으로 가요. 출시 후 `site/get.html`의 `IOS`(App Store 주소)와
    `ANDROID`(Google Play 주소)만 채우면, 아이폰은 App Store로, 안드로이드는 Google Play로, 나머지는 웹으로 가요.
    카드 이미지를 다시 만들 필요 없어요 — 이미 퍼진 카드의 QR도 같은 주소라 자동으로 바뀌어요.
+4. **선교사 소식 (나중에, 사용자 요청으로 기억):** 선교사님이 Hephzibah/Daily Journey를 통해 소식(기도제목·사진·근황)을
+   후원 교회·공동체에 전할 수 있게. 예: 선교사 계정이 "소식"을 올리면 연결된 공동체의 오늘의 나눔에 보이고,
+   "기도했어요"로 응답. 공개 범위·보안(현지 위치 노출 주의)을 먼저 정하기.
+5. **Hephzibah (`/hephzibah/`)**: 같은 코드에 `window.DT_SHELL = 'chat'`. 채팅 없이 시작 설정(언어·역본·읽기·이름)
+   → 말씀 한 절씩 + 아래 흐린 아이콘(감사·기도·묵상·공동체). 같은 계정·기록을 써요.
 
 ## 앱 아이콘 (확정)
 - App Store · Google Play 아이콘: 흰 바탕에 두 줄 *daily* / *journey* 글자 (`brand/app-icon-journey.png`, 1024×1024). 바꾸지 말 것 — 바꾸라는 말이 있을 때만.
