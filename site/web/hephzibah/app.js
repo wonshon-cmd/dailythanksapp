@@ -6982,6 +6982,8 @@ Object.assign(STR.es, { 'hz.ph': "Escribe", 'hz.hi': "{g}{n}.", 'hz.cont': "{r}"
   'hz.who': "¿Con quién?", 'hz.all': "Todos", 'hz.onlyMe': "Solo yo", 'hz.shared': "{w}", 'hz.kept': "Solo yo", 'hz.prayOk': "Compartido", 'hz.end': "Hasta mañana", 'hz.prayQ': "Petición", 'hz.medQ': "{r}", 'hz.signedIn': "Sesión iniciada",
   'hz.show': "Hoy", 'hz.again': "Pasaje", 'hz.contBtn': "Seguir leyendo", 'hz.prayAsk': "Orar", 'hz.medAsk': "Reflexión", 'hz.moreThanks': "Gracias", 'hz.groups': "Comunidad", 'hz.none': "Aún nada", 'hz.noGroups': "Aún nada", 'hz.newGroup': "Nueva", 'hz.code': "Código", 'hz.invite': "{g}", 'hz.name': "Nombre", 'hz.tr': "Traducción", 'hz.classic': "Vista clásica", 'hz.later': "Más tarde" });
 const hz = { mode: 'idle', thanks: [], built: false, live: {} };
+const hzGids = to => String(to || '').startsWith('g:') ? to.slice(2).split(',').filter(Boolean) : [];
+const hzVis = to => to === 'public' ? { scope: 'public' } : to === 'private' || !hzGids(to).length ? { scope: 'private' } : { scope: 'group', group: hzGids(to)[0], groups: hzGids(to) };
 const hzCk = '<svg class="hz-ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const hzStream = () => $('#hz-stream');
 const hzScroll = () => requestAnimationFrame(() => { const s = hzStream(); s?.scrollTo({ top: s.scrollHeight, behavior: 'smooth' }); });
@@ -7087,7 +7089,7 @@ function hzWho(kind) {
 }
 // save it the way the app's own writing sheet does (same post shape, so it syncs, shows in 매일 동행 / Daily Journey, and counts)
 function hzPost(kind, text, to, extra = {}) {
-  const vis = to === 'public' ? { scope: 'public' } : to === 'private' ? { scope: 'private' } : { scope: 'group', group: to.slice(2), groups: [to.slice(2)] };
+  const vis = hzVis(to);
   const p = { id: 'p' + Date.now() + Math.random().toString(36).slice(2, 5), mine: true, ...vis, kind, text, date: today(), likes: 0, ...extra };
   const from = (data.settings.myName || '').trim().slice(0, 30); if (from && vis.scope !== 'private') p.from = from;
   data.posts.unshift(p); save();
@@ -7276,9 +7278,9 @@ function hzPanel(html, after) {
 function hzDots() { document.querySelectorAll('.hz-dock [data-k]').forEach(b => b.classList.toggle('due', hzCommits().includes(b.dataset.k) && !hzDid(b.dataset.k))); }
 function hzWrite(kind) {
   const ref = todaysPassage(data.groups[0]?.id)?.ref, gs = data.groups.filter(g => !g.pending);
-  hz.to = hz.to && (hz.to === 'private' || hz.to === 'public' || gs.some(g => 'g:' + g.id === hz.to)) && !(kind === 'prayer' && hz.to === 'public') ? hz.to : gs[0] ? 'g:' + gs[0].id : 'private';
+  hz.to = hz.to && (hz.to === 'private' || hz.to === 'public' || (hzGids(hz.to).length && hzGids(hz.to).every(id => gs.some(g => g.id === id)))) && !(kind === 'prayer' && hz.to === 'public') ? hz.to : gs[0] ? 'g:' + gs[0].id : 'private';
   const whoBtns = () => [...gs.map(g => ['g:' + g.id, 'people', L(g.name)]), kind === 'prayer' ? null : ['public', 'globe', t('hz.all')], ['private', 'lock', t('hz.onlyMe')]].filter(Boolean)
-    .map(([id, ic, l]) => `<button class="hz-to${hz.to === id ? ' on' : ''}" data-action="hz" data-id="to|${esc(id)}">${icon(ic)}<span>${esc(l)}</span></button>`).join('');
+    .map(([id, ic, l]) => `<button class="hz-to${hz.to === id || (id.startsWith('g:') && hzGids(hz.to).includes(id.slice(2))) ? ' on' : ''}" data-action="hz" data-id="to|${esc(id)}">${icon(ic)}<span>${esc(l)}</span></button>`).join('');
   hzPanel(`<p class="hz-plabel">${t({ thanks: 'hz.kThanks', prayer: 'hz.kPray', meditation: 'hz.kMed' }[kind])}${kind === 'meditation' && ref ? ' · ' + esc(refText(ref)) : ''}</p>
     <textarea id="hz-w" class="hz-w" maxlength="1500" rows="6" data-kind="${kind}"></textarea>
     <div class="hz-whos" id="hz-whos">${whoBtns()}</div><button class="hz-save" data-action="hz" data-id="save|${kind}" aria-label="${esc(t('save'))}">${icon('check')}</button>`, () => setTimeout(() => $('#hz-w')?.focus(), 60));
@@ -7308,7 +7310,8 @@ actions.hz = raw => {
   raw = String(raw || ''); const [what, a, b] = raw.split('|');
   if (what === 'set') return hzSet(a, b);
   if (what === 'write') return hzWrite(a);
-  if (what === 'to') { hz.to = raw.slice(3); const w = $('#hz-whos'); if (w && hz.whoBtns) w.innerHTML = hz.whoBtns();
+  if (what === 'to') { const pick = raw.slice(3);
+    if (pick.startsWith('g:')) { const set = new Set(hzGids(hz.to)), id = pick.slice(2); set.has(id) ? set.delete(id) : set.add(id); hz.to = set.size ? 'g:' + [...set].join(',') : 'private'; } else hz.to = pick; const w = $('#hz-whos'); if (w && hz.whoBtns) w.innerHTML = hz.whoBtns();
     document.querySelectorAll('.hz-inline .hz-whos').forEach(x => { const c = x.closest('.hz-inline'), k = c.querySelector('[data-kind]')?.dataset.kind || 'thanks'; x.innerHTML = hzWhoRow(k); c.dataset.to = hz.to; if (c.querySelector('textarea')?.value.trim()) hzAutoSave(c, true); }); return; }
   if (what === 'pick') return a === 'look' ? hzLookCard() : a === 'note' ? hzNoteCard() : a === 'group' ? hzGroupGo() : hzWriteCard(a);
   if (what === 'isave') return hzInlineSave(a, hz.lastBtn);
@@ -7377,9 +7380,9 @@ function hzPlus() {
 }
 function hzWhoRow(kind) {
   const gs = data.groups.filter(g => !g.pending);
-  if (!hz.to || (kind === 'prayer' && hz.to === 'public') || (hz.to.startsWith('g:') && !gs.some(g => 'g:' + g.id === hz.to))) hz.to = kind === 'thanks' ? 'public' : gs[0] ? 'g:' + gs[0].id : 'private';
+  if (!hz.to || (kind === 'prayer' && hz.to === 'public') || (hz.to.startsWith('g:') && !hzGids(hz.to).every(id => gs.some(g => g.id === id)))) hz.to = kind === 'thanks' ? 'public' : gs[0] ? 'g:' + gs[0].id : 'private';
   return [...gs.map(g => ['g:' + g.id, 'people', L(g.name)]), kind === 'prayer' ? null : ['public', 'globe', t('hz.all')], ['private', 'lock', t('hz.onlyMe')]].filter(Boolean)
-    .map(([id, ic, l]) => `<button class="hz-to${hz.to === id ? ' on' : ''}" data-action="hz" data-id="to|${esc(id)}">${icon(ic)}<span>${esc(l)}</span></button>`).join('');
+    .map(([id, ic, l]) => `<button class="hz-to${hz.to === id || (id.startsWith('g:') && hzGids(hz.to).includes(id.slice(2))) ? ' on' : ''}" data-action="hz" data-id="to|${esc(id)}">${icon(ic)}<span>${esc(l)}</span></button>`).join('');
 }
 function hzWriteCard(kind) {
   if (kind === 'meditation') { const dm = document.querySelector('.dm-card'); if (dm) { $('#feed-scroll').scrollTo({ top: dm.offsetTop, behavior: 'smooth' }); setTimeout(() => dm.querySelector('textarea')?.focus(), 500); return; } }
@@ -7467,7 +7470,7 @@ function hzAutoSave(card, now) {
     const ta = card.querySelector('textarea'), kind = ta.dataset.kind, text = ta.value.trim();
     let p = data.posts.find(x => x.id === card.dataset.id);
     if (!text) { if (p) { data.posts = data.posts.filter(x => x !== p); delete card.dataset.id; save(); } if (st) st.textContent = ''; return hzImm(); }
-    const to = card.dataset.to || hz.to, vis = to === 'public' ? { scope: 'public' } : to === 'private' ? { scope: 'private' } : { scope: 'group', group: to.slice(2), groups: [to.slice(2)] };
+    const to = card.dataset.to || hz.to, vis = hzVis(to);
     const go = () => {
       if (!p) { p = { id: 'p' + Date.now() + Math.random().toString(36).slice(2, 5), mine: true, kind: kind === 'thanks' ? 'today' : kind, date: today(), likes: 0, ...(kind === 'meditation' ? { ref: todaysPassage(data.groups[0]?.id)?.ref } : {}) }; data.posts.unshift(p); card.dataset.id = p.id; }
       delete p.group; delete p.groups; Object.assign(p, vis, { text });
