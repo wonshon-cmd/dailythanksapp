@@ -2343,3 +2343,5 @@ body.hz .devo-end .card-actions .primary { background: none; box-shadow: none; b
 body.hz .post.imm .imm-by.stack { flex-wrap: wrap; }
 body.hz .post.imm .imm-by.stack .imm-who { overflow: visible; }
 body.hz .post.imm .imm-by.stack .imm-reach { flex-basis: 100%; margin: 12px 0 0; padding-left: 0; }
+/* Hephzibah: the icons breathe a little — even steps between them, and a clear space above the + */
+body.hz .post.imm .post-rail, body.hz .post.card-page .post-rail { bottom: calc(116px + var(--safe-bottom)); gap: 30px; }
