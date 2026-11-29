@@ -2328,3 +2328,8 @@ body.hz .imm-streak .imm-new { cursor: pointer; }
 .hz-newbar i { display: block; height: 100%; width: 0; background: #C2C5C7; border-radius: 2px; transition: width .4s ease; }
 /* Hephzibah: the verse sits a little higher on the screen (centered over a taller bottom space) */
 body.hz .fv-card .card-inner { padding-bottom: calc(var(--safe-bottom, 0px) + 32vh); }
+/* Hephzibah: "N명에게 닿았어요" on the same line as the author, at the right end of the text, with a little light */
+body.hz .post.imm .imm-by { display: flex; align-items: center; flex-wrap: wrap; column-gap: 0; }
+body.hz .post.imm .imm-by .sample-tag { margin-right: 8px; }
+body.hz .post.imm .imm-reach { display: inline-flex; align-items: center; gap: 2px; margin: 0 0 0 auto; padding-right: 30px; }
+body.hz .post.imm .imm-reach .glow { flex: none; margin-right: 2px; }
