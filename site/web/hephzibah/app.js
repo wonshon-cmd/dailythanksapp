@@ -1037,6 +1037,9 @@ Object.assign(STR.ko, { 'pl.with': "누구와 함께 할까요?" }); Object.assi
 Object.assign(STR.ko, { 'sn.edit': "수정하기", 'sn.saveEdit': "저장", 'sn.edited': "수정했어요.", 'tr.hint': "‘받기’를 누르면 인터넷 없이도 읽을 수 있게 저장해요." });
 Object.assign(STR.en, { 'sn.edit': "Edit", 'sn.saveEdit': "Save", 'sn.edited': "Saved.", 'tr.hint': "‘Download’ saves it for reading offline." });
 Object.assign(STR.es, { 'sn.edit': "Editar", 'sn.saveEdit': "Guardar", 'sn.edited': "Guardado.", 'tr.hint': "‘Descargar’ la guarda para leer sin conexión." });
+Object.assign(STR.ko, { 'hz.qTogether': '교회 공동체와 함께할까요?', 'hz.tgNew': '공동체 만들고 초대하기', 'hz.tgCode': '초대 코드가 있어요', 'hz.later': '나중에', 'hz.kInvite': '초대' });
+Object.assign(STR.en, { 'hz.qTogether': 'Do this with your church group?', 'hz.tgNew': 'Make a community and invite', 'hz.tgCode': 'I have an invite code', 'hz.later': 'Later', 'hz.kInvite': 'Invite' });
+Object.assign(STR.es, { 'hz.qTogether': '¿Lo hacemos con tu grupo de la iglesia?', 'hz.tgNew': 'Crear comunidad e invitar', 'hz.tgCode': 'Tengo un código', 'hz.later': 'Más tarde', 'hz.kInvite': 'Invitar' });
 Object.assign(STR.ko, { 'hz.less': '접기', 'hz.reach': '{n}명에게' }); Object.assign(STR.en, { 'hz.less': 'Less', 'hz.reach': 'to {n}' }); Object.assign(STR.es, { 'hz.less': 'Menos', 'hz.reach': 'a {n}' });
 Object.assign(STR.ko, { 'dm.done': "오늘의 묵상", 'dm.saving': "저장 중…", 'dm.saved2': "저장됨" }); Object.assign(STR.en, { 'dm.done': "Today’s reflection", 'dm.saving': "Saving…", 'dm.saved2': "Saved" }); Object.assign(STR.es, { 'dm.done': "Reflexión de hoy", 'dm.saving': "Guardando…", 'dm.saved2': "Guardado" });
 Object.assign(STR.ko, { 'cl.tooManyTries': "코드를 여러 번 잘못 넣었어요. 15분 뒤에 다시 해 주세요." }); Object.assign(STR.en, { 'cl.tooManyTries': "Too many wrong codes. Please try again in 15 minutes." }); Object.assign(STR.es, { 'cl.tooManyTries': "Demasiados códigos incorrectos. Inténtalo de nuevo en 15 minutos." });
@@ -5339,7 +5342,7 @@ const groupKeyOf = g => { if (!g.key) { g.key = Vault.newGroupKey(); save(); } r
 const protectedPost = p => !!p && !p.mine && p.scope !== 'public';
 function inviteLink(g) {
   if (!g.invite) { g.invite = newCode(); save(); }
-  if (BIBLE_MODE) return `${LEGAL_BASE}/daily-bible/#join?c=${encodeURIComponent(g.invite)}&n=${encodeURIComponent(L(g.name))}${g.approve ? '&a=1' : ''}&k=${groupKeyOf(g)}`;
+  if (BIBLE_MODE) return `${LEGAL_BASE}/${CHAT ? 'hephzibah/' + ({ ko: 'korean/', en: 'english/' }[window.DT_LANG] || '') : 'daily-bible/'}#join?c=${encodeURIComponent(g.invite)}&n=${encodeURIComponent(L(g.name))}${g.approve ? '&a=1' : ''}&k=${groupKeyOf(g)}`;
   return `${INVITE_BASE()}?c=${encodeURIComponent(g.invite)}&n=${encodeURIComponent(L(g.name))}${g.approve ? '&a=1' : ''}#k=${groupKeyOf(g)}`;
 }
 function inviteSheet(id) {
@@ -5436,7 +5439,7 @@ function createGroup() {
     document.dispatchEvent(new CustomEvent('dt:group-created', { detail: g })); // server add-on registers the invite code
     toast(t('toast.grCreated'));
     // invite people right away — but only if they're still on the 공동체 tab and nothing else is open
-    setTimeout(() => { if (state.tab === 'group' && !state.immersive && $('#sheet').hidden) leaderStart(g.id); }, 350);
+    setTimeout(() => { if (CHAT) { if ($('#sheet').hidden) inviteSheet(g.id); } else if (state.tab === 'group' && !state.immersive && $('#sheet').hidden) leaderStart(g.id); }, 350);
   });
 }
 
@@ -7197,7 +7200,7 @@ Object.assign(STR.en, { 'hz.qHand': "Your hand", 'hz.right': "Right hand", 'hz.l
 Object.assign(STR.es, { 'hz.qHand': "Tu mano", 'hz.right': "Mano derecha", 'hz.left': "Mano izquierda" });
 // right- or left-handed: the +, the choices and the heart / save / share sit on the thumb's side
 const hzHand = () => data.settings.hzHand === 'left' ? 'left' : 'right';
-const HZ_STEPS = ['lang', 'tr', 'plan', 'commit', 'hand', 'name'].filter(x => !(x === 'lang' && window.DT_LANG));
+const HZ_STEPS = ['lang', 'tr', 'plan', 'commit', 'hand', 'name', 'together'].filter(x => !(x === 'lang' && window.DT_LANG));
 function hzSetup() {   // one page going down: language → translation → reading → commitment → name; a choice glides to the next
   hz.built = false; hz.step = hz.step || HZ_STEPS[0];
   const opt = (label, id, on) => `<button class="hz-opt${on ? ' on' : ''}" data-action="hz" data-id="set|${id}">${esc(label)}${on ? hzCk : ''}</button>`;
@@ -7211,8 +7214,10 @@ function hzSetup() {   // one page going down: language → translation → read
       + `<button class="hz-opt go" data-action="hz" data-id="set|commitok">${t('hz.next')}</button>`;
     if (st === 'hand') body = opt(t('hz.right'), 'hand|right', hzHand() === 'right') + opt(t('hz.left'), 'hand|left', hzHand() === 'left');
     if (st === 'name') body = `<form id="hz-nf" class="hz-nf"><input id="hz-nin" class="hz-nin" maxlength="30" autocomplete="name" value="${esc(data.settings.myName || '')}" placeholder="${esc(t('hz.qName'))}">
-      <button class="hz-opt go" type="submit">${t('hz.go')}</button><button class="hz-skip" type="button" data-action="hz" data-id="set|done">${t('hz.skip')}</button></form>`;
-    return `<section class="hz-sec" data-st="${st}"><p class="hz-q">${t({ lang: 'hz.qLang', tr: 'hz.qTr', plan: 'hz.qPlan', commit: 'hz.qCommit', hand: 'hz.qHand', name: 'hz.qName' }[st])}</p><div class="hz-opts">${body}</div></section>`;
+      <button class="hz-opt go" type="submit">${t('hz.next')}</button><button class="hz-skip" type="button" data-action="hz" data-id="set|skipname">${t('hz.skip')}</button></form>`;
+    if (st === 'together') body = opt(t('hz.tgNew'), 'together|new', false) + opt(t('hz.tgCode'), 'together|code', false)
+      + `<button class="hz-skip" type="button" data-action="hz" data-id="set|done">${t('hz.later')}</button>`;
+    return `<section class="hz-sec" data-st="${st}"><p class="hz-q">${t({ lang: 'hz.qLang', tr: 'hz.qTr', plan: 'hz.qPlan', commit: 'hz.qCommit', hand: 'hz.qHand', name: 'hz.qName', together: 'hz.qTogether' }[st])}</p><div class="hz-opts">${body}</div></section>`;
   };
   main.innerHTML = `<div class="hz-sreel" id="hz-sreel">${HZ_STEPS.map(sec).join('')}</div>`;
   const reel = $('#hz-sreel'), at = st => reel.querySelector(`[data-st="${st}"]`);
@@ -7221,13 +7226,15 @@ function hzSetup() {   // one page going down: language → translation → read
   if (to && to !== from) requestAnimationFrame(() => reel.scrollTo({ top: to.offsetTop, behavior: 'smooth' }));
   hz.from = null;
   reel.addEventListener('scroll', () => { const i = Math.round(reel.scrollTop / Math.max(1, reel.clientHeight)); hz.step = HZ_STEPS[i] || hz.step; }, { passive: true });
-  $('#hz-nf')?.addEventListener('submit', e => { e.preventDefault(); const n = $('#hz-nin').value.trim(); if (n) setMyName(n); hzSetupDone(); });
+  $('#hz-nf')?.addEventListener('submit', e => { e.preventDefault(); const n = $('#hz-nin').value.trim(); if (n) setMyName(n); hz.from = 'name'; hz.step = 'together'; render(); });
 }
 function hzSetupDone() { data.settings.hzSetup = true; hz.step = null; save(true); hz.built = false; render(); }
 function hzSet(kind, v) {
   const next = () => { hz.from = hz.step; hz.step = HZ_STEPS[HZ_STEPS.indexOf(hz.step) + 1] || hz.step; };
   const sec = hz.lastBtn?.closest?.('.hz-sec'); if (sec) hz.step = sec.dataset.st;   // the question I tapped in (I may have scrolled)
   if (kind === 'done') return hzSetupDone();
+  if (kind === 'skipname') { hz.from = 'name'; hz.step = 'together'; return render(); }
+  if (kind === 'together') { hzSetupDone(); return setTimeout(() => actions[v === 'new' ? 'new-group' : 'mc-code'](), 400); }   // start, then make the community (and invite) or join with a code
   if (kind === 'lang') { next(); return lang() === v ? render() : setLang(v); }
   if (kind === 'tr') { if (TR_NAME[v]) { data.settings.bibleTr = v; data.settings.trLang = lang(); } next(); save(true); return render(); }
   if (kind === 'commit') { const c = new Set(hzCommits()); c.has(v) ? c.delete(v) : c.add(v); data.settings.hzCommit = HZ_COMMIT.map(x => x[0]).filter(k => c.has(k)); save(true); hz.from = hz.step; return render(); }
@@ -7320,7 +7327,7 @@ actions.hz = raw => {
   if (what === 'to') { const pick = raw.slice(3);
     if (pick.startsWith('g:')) { const set = new Set(hzGids(hz.to)), id = pick.slice(2); set.has(id) ? set.delete(id) : set.add(id); hz.to = set.size ? 'g:' + [...set].join(',') : 'private'; } else hz.to = pick; const w = $('#hz-whos'); if (w && hz.whoBtns) w.innerHTML = hz.whoBtns();
     document.querySelectorAll('.hz-inline .hz-whos').forEach(x => { const c = x.closest('.hz-inline'), k = c.querySelector('[data-kind]')?.dataset.kind || 'thanks'; x.innerHTML = hzWhoRow(k); c.dataset.to = hz.to; if (c.querySelector('textarea')?.value.trim()) hzAutoSave(c, true); }); return; }
-  if (what === 'pick') { a === 'look' ? hzLookCard() : a === 'note' ? hzNoteCard() : a === 'group' ? hzGroupGo() : hzWriteCard(a); document.querySelectorAll('.hz-choose').forEach(x => x.remove()); return hzPlusIcon(false); }   // picked: the choices fold away, + is + again
+  if (what === 'pick') { const old = [...document.querySelectorAll('.hz-choose')]; a === 'look' ? hzLookCard() : a === 'note' ? hzNoteCard() : a === 'group' ? hzGroupGo() : a === 'invite' ? hzInvite() : hzWriteCard(a); old.forEach(x => x.remove()); return hzPlusIcon(!!document.querySelector('.hz-choose')); }   // picked: the choices fold away, + is + again
   if (what === 'isave') return hzInlineSave(a, hz.lastBtn);
   if (what === 'nsave') return hzNoteSave(hz.lastBtn);
   if (what === 'book') return hzBook(+a, hz.lastBtn);
@@ -7434,7 +7441,7 @@ function hzPlus() {
   if (hz.plusOpen) return hzFold();
   { const sc = $('#feed-scroll'); hz.plusFrom = sc && !sc.children[Math.round(sc.scrollTop / Math.max(1, sc.clientHeight))]?.classList.contains('hz-inline') ? sc.children[Math.round(sc.scrollTop / Math.max(1, sc.clientHeight))] : hz.plusFrom; }
   hzPlusIcon(true);
-  const items = [['thanks', 'sun', 'hz.kThanks'], ['prayer', 'pray', 'hz.kPray'], ['meditation', 'pencil', 'hz.kMed'], ['group', 'people', 'hz.kGroup'], ['look', 'book', 'hz.look'], ['note', 'note', 'hz.note']];
+  const items = [['thanks', 'sun', 'hz.kThanks'], ['prayer', 'pray', 'hz.kPray'], ['meditation', 'pencil', 'hz.kMed'], ['group', 'people', 'hz.kGroup'], ['invite', 'userplus', 'hz.kInvite'], ['look', 'book', 'hz.look'], ['note', 'note', 'hz.note']];
   hzInsert(hzCard('hz-choose', `<div class="hz-opts">${items.map(([k, ic, l]) => `<button class="hz-opt${hzCommits().includes(k) && !hzDid(k) ? ' due' : ''}" data-action="hz" data-id="pick|${k}">${icon(ic)}<span>${esc(t(l))}</span></button>`).join('')}</div>`));
 }
 function hzWhoRow(kind) {
@@ -7498,6 +7505,13 @@ function hzNoteSave(btn) {
   data.sermonNotes = [n, ...(data.sermonNotes || [])]; save(true); try { Backup.soon(); } catch {}
   card.querySelector('.card-inner').innerHTML = `<span class="done-check">${icon('check')}</span><p class="card-title">${t('hz.saved')}</p><p class="card-sub">${esc(title || body.slice(0, 60))}</p>`;
 }
+// 초대: one community → its invite link right away; several → pick which; none → make one or join with a code
+function hzInvite() {
+  const gs = data.groups.filter(g => !g.pending && canInvite(g));
+  if (gs.length === 1) return actions['invite-group'](gs[0].id);
+  if (!gs.length) return hzInsert(hzCard('hz-choose', `<div class="hz-opts">${[['new-group', 'plus', 'hz.newGroup'], ['mc-code', 'copy', 'hz.code']].map(([a, ic, l]) => `<button class="hz-opt" data-action="${a}">${icon(ic)}<span>${esc(t(l))}</span></button>`).join('')}</div>`));
+  hzInsert(hzCard('hz-choose', `<div class="hz-opts">${gs.map(g => `<button class="hz-opt" data-action="invite-group" data-id="${esc(g.id)}">${icon('userplus')}<span>${esc(L(g.name))}</span></button>`).join('')}</div>`));
+}
 function hzGroupGo() {
   if (!data.groups.some(g => !g.pending)) return hzInsert(hzCard('hz-choose', `<div class="hz-opts">${[['new-group', 'plus', 'hz.newGroup'], ['mc-code', 'copy', 'hz.code']].map(([a, ic, l]) => `<button class="hz-opt" data-action="${a}">${icon(ic)}<span>${esc(t(l))}</span></button>`).join('')}</div>`));
   state.prevFeed = state.immFeed || 'public'; state.immFeed = 'group'; state.group = data.groups.find(g => !g.pending).id; state.groupKind = null; render(0);
@@ -7555,7 +7569,7 @@ document.addEventListener('scroll', e => {
 // The whole thing the first time each day; after that only the name, for a moment. A tap skips it.
 function hzOpening() {
   const okey = 'hzOpened' + (window.DT_LANG || ''), logoFirst = !!window.DT_LANG;   // /korean/ and /english/: the name first, then the verse
-  const full = data.settings[okey] !== today();
+  const full = data.settings[okey] !== today() && !location.hash.startsWith('#join');   // an invite link: straight in
   const el = document.createElement('div'); el.className = 'hz-open' + (full ? ' full' : ' quick') + (logoFirst ? ' lf' : ''); el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Hephzibah');
   el.innerHTML = `${full ? `<div class="hz-o1"><p class="hz-overse">${t('hz.verse')}</p><p class="hz-oref">${t('hz.ref')}</p></div>` : ''}
     <div class="hz-o2"><div class="hz-omark">Hephzibah</div></div><p class="hz-ofoot">© 2026 Daily Journey, Inc.</p>`;
