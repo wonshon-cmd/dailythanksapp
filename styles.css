@@ -2362,3 +2362,18 @@ body.hz .post.imm .imm-by:has(.imm-reach) { padding-right: 18px; }
 /* Hephzibah: no 더 보기 / 접기 — a long post ends with … and scrolls inside when touched */
 body.hz .post.imm .read-more { display: none !important; }
 body.hz .post-text.clamped.hz-more.hz-up { -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 88%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 88%, transparent); }
+/* Hephzibah: tap the reference → verse numbers to jump to */
+.hz-jump { position: absolute; left: 32px; right: 84px; bottom: calc(150px + var(--safe-bottom)); z-index: 7; background: #fff; border-radius: 18px; padding: 10px; box-shadow: 0 6px 30px rgba(30,35,40,.10); max-height: 38vh; margin: 0; }
+body.hz.hz-left .hz-jump { left: 84px; right: 32px; }
+body.hz #fl-ref-fv-card, body.hz .fv-card .fv-ref { cursor: pointer; }
+/* Hephzibah: the whole passage as one flowing page */
+.post.hz-flow .card-inner { justify-content: flex-start; padding-top: calc(var(--safe-top, 0px) + 150px); padding-bottom: calc(var(--safe-bottom, 0px) + 170px); box-sizing: border-box; height: 100%; }
+.hz-flowtext { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-right: 30px; margin: 0; cursor: pointer;
+  -webkit-mask-image: linear-gradient(#000 0 90%, transparent); mask-image: linear-gradient(#000 0 90%, transparent); }
+.hz-flowtext.hz-up { -webkit-mask-image: linear-gradient(transparent, #000 8%, #000 90%, transparent); mask-image: linear-gradient(transparent, #000 8%, #000 90%, transparent); }
+.hz-flowtext::-webkit-scrollbar { display: none; }
+.hz-flowtext p { margin: 0 0 .9em; }
+.hz-flowtext p:last-child { margin-bottom: 40%; }
+.hz-flowtext sup { font-size: .5em; color: var(--faint, #B4B8BA); margin-right: 6px; vertical-align: .55em; font-weight: 400; }
+.hz-flowref { position: absolute; left: 40px; right: 84px; bottom: calc(116px + var(--safe-bottom, 0px)); margin: 0; font-size: 13px; color: var(--sub, #7A7D80); display: flex; align-items: center; gap: 8px; }
+.hz-flowref .fv-lab { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; color: var(--faint, #9A9DA0); }

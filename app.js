@@ -7331,6 +7331,7 @@ actions.hz = raw => {
   if (what === 'isave') return hzInlineSave(a, hz.lastBtn);
   if (what === 'nsave') return hzNoteSave(hz.lastBtn);
   if (what === 'book') return hzBook(+a, hz.lastBtn);
+  if (what === 'chap') { const p = raw.split('|').map(Number); return hzChap(p[1], p[2], hz.lastBtn); }
   if (what === 'ref') { const p = raw.split('|').map(Number); return hzOpenRef({ b: p[1], c: p[2], v: p[3], v2: p[4] }, hz.lastBtn?.closest('.hz-inline')); }
   if (what === 'save') return hzSave(a);
   if (what === 'feed') return hzFeedPanel();
@@ -7484,15 +7485,75 @@ function hzSuggest(card) {
 }
 function hzBook(b, btn) {
   const card = btn.closest('.hz-inline'), inp = card.querySelector('.hz-look'); inp.value = bookName(b) + ' '; card.querySelector('.hz-echo').textContent = inp.value;
-  card.querySelector('.hz-sugg').innerHTML = `<div class="hz-chs">${Array.from({ length: BOOKS[b - 1][4] }, (_, i) => `<button data-action="hz" data-id="ref|${b}|${i + 1}|0|0">${i + 1}</button>`).join('')}</div>`;
+  card.querySelector('.hz-sugg').innerHTML = `<div class="hz-chs">${Array.from({ length: BOOKS[b - 1][4] }, (_, i) => `<button data-action="hz" data-id="chap|${b}|${i + 1}">${i + 1}</button>`).join('')}</div>`;
+}
+// a chapter picked: its verses as numbers — tap one to start there (or the whole chapter)
+async function hzChap(b, c, btn) {
+  const card = btn?.closest('.hz-inline'); if (!card) return;
+  let vs = []; try { vs = await fetchChapter(b, c); } catch { toast(t('rd.offline')); return; }
+  const inp = card.querySelector('.hz-look'); inp.value = `${bookName(b)} ${c}:`; card.querySelector('.hz-echo').textContent = inp.value;
+  card.querySelector('.hz-sugg').innerHTML = `<button class="hz-sg go" data-action="hz" data-id="ref|${b}|${c}|0|0">${icon('book')}<span>${esc(refText({ b, c }))}</span></button>`
+    + `<div class="hz-chs">${vs.map(x => `<button data-action="hz" data-id="ref|${b}|${c}|${x.v}|-1">${x.v}</button>`).join('')}</div>`;
 }
 async function hzOpenRef(r, card) {
+  if (r.v2 === -1) { const at = r.v; r = { b: r.b, c: r.c }; await hzOpenRef(r, card); const el = document.querySelector(`#feed-scroll [data-fv="hzlook"]#v-${r.b}-${r.c}-${at}`); if (el) $('#feed-scroll').scrollTo({ top: el.offsetTop, behavior: 'smooth' }); return; }   // one verse: open the chapter there
   let vs = []; try { vs = (await passageVerses(r)).map(x => ({ b: r.b, c: x.c, v: x.v, text: x.text })); } catch { toast(t('rd.offline')); return; }
   if (!vs.length) return;
   const sc = $('#feed-scroll'); sc.querySelectorAll('[data-fv="hzlook"]').forEach(x => x.remove());
   card = card && document.body.contains(card) ? card : sc.querySelector('.hz-look-card');
   card.insertAdjacentHTML('afterend', verseCards(vs, '', 'hzlook', `${icon('book')}`));
   const first = card.nextElementSibling; sc.scrollTo({ top: first.offsetTop, behavior: 'smooth' }); setTimeout(fvRail, 60);
+}
+/* Reading the passage (Hephzibah)
+   - Tap the reference line ("디모데전서 1:1  1/20"): the verses as numbers — tap one to go there.
+   - Tap the verse text once: the whole passage becomes one flowing page that scrolls smoothly like a long post;
+     tap again to go back to one verse per page, at the verse you were reading. */
+const hzGroupOf = card => { const sc = $('#feed-scroll'), key = card.dataset.fv || ''; return [...sc.querySelectorAll('.fv-card')].filter(c => (c.dataset.fv || '') === key); };
+function hzJump(card) {
+  document.querySelector('.hz-jump')?.remove(); if (!card) return;
+  const cards = hzGroupOf(card), many = new Set(cards.map(c => c.id.split('-')[2])).size > 1;
+  const box = document.createElement('div'); box.className = 'hz-range hz-jump';
+  box.innerHTML = cards.map(c => { const [, , ch, v] = c.id.split('-'); return `<button class="${c === card ? 'end' : ''}" data-to="${c.id}">${many ? ch + ':' : ''}${v}</button>`; }).join('');
+  box.addEventListener('click', e => { const b = e.target.closest('[data-to]'); if (!b) return; e.stopPropagation(); const el = [...cards].find(c => c.id === b.dataset.to); box.remove(); if (el) $('#feed-scroll').scrollTo({ top: el.offsetTop, behavior: 'smooth' }); });
+  document.getElementById('app').append(box);
+  setTimeout(() => box.querySelector('.end')?.scrollIntoView({ block: 'center' }), 0);
+}
+document.addEventListener('click', e => {
+  if (!CHAT) return;
+  if (document.querySelector('.hz-jump') && !e.target.closest('.hz-jump')) { document.querySelector('.hz-jump').remove(); if (!e.target.closest('.fl-ref, .fv-ref')) return; e.stopPropagation(); return; }
+  const ref = e.target.closest('#fl-ref-fv-card, #feed-scroll .fv-card .fv-ref'); if (!ref) return;
+  const sc = $('#feed-scroll'), cur = sc.children[Math.round(sc.scrollTop / Math.max(1, sc.clientHeight))];
+  if (cur?.classList.contains('fv-card')) { e.stopPropagation(); hzJump(cur); }
+}, true);
+// one flowing page
+function hzFlowOpen(card) {
+  const sc = $('#feed-scroll'), cards = hzGroupOf(card); if (!cards.length) return;
+  const lab = cards[0].querySelector('.fv-lab')?.outerHTML || '';
+  const paras = cards.map(c => { const [, b, ch, v] = c.id.split('-'); return `<p data-id="${c.id}"><sup>${v}</sup>${esc(c.querySelector('.fv-text').textContent)}</p>`; }).join('');
+  const art = document.createElement('article'); art.className = 'post card-page hz-flow';
+  art.innerHTML = `<div class="card-inner"><div class="hz-flowtext fv-text">${paras}</div><p class="hz-flowref">${lab}<span class="hz-fr"></span></p></div>`;
+  cards[0].before(art); hz.flow = { art, cards }; cards.forEach(c => c.remove());
+  const box = art.querySelector('.hz-flowtext'), upd = () => { const ps = [...box.children], top = box.scrollTop + 8, cur = ps.find(x => x.offsetTop + x.offsetHeight > top) || ps[0];
+    const [, b, ch, v] = cur.dataset.id.split('-'); art.querySelector('.hz-fr').textContent = refText({ b: +b, c: +ch, v: +v, v2: +v }); box.classList.toggle('hz-up', box.scrollTop > 4); art._cur = cur.dataset.id; };
+  box.addEventListener('scroll', upd, { passive: true });
+  sc.scrollTop = art.offsetTop; const at = box.querySelector(`[data-id="${card.id}"]`); box.scrollTop = at ? at.offsetTop - 4 : 0; upd();
+  FLOAT.forEach(floatSync);
+}
+function hzFlowClose() {
+  const f = hz.flow; hz.flow = null; if (!f || !document.body.contains(f.art)) return;
+  const at = f.art._cur; f.cards.forEach(c => f.art.before(c)); f.art.remove();
+  const sc = $('#feed-scroll'), el = f.cards.find(c => c.id === at) || f.cards[0]; sc.scrollTop = el.offsetTop; fvRail();
+}
+{ let tm = null;
+  document.addEventListener('click', e => {
+    if (!CHAT || e.detail > 1) { clearTimeout(tm); return; }
+    const fl = e.target.closest('#feed-scroll .hz-flowtext'), fv = !fl && e.target.closest('#feed-scroll .fv-card .fv-text');
+    if (!fl && !fv) return; if (!getSelection().isCollapsed) return;   // selecting words to highlight
+    const card = fv && fv.closest('.fv-card'); clearTimeout(tm);
+    tm = setTimeout(() => { if (!getSelection().isCollapsed) return; fl ? hzFlowClose() : hzFlowOpen(card); }, 300);   // a double tap (like) cancels this
+  });
+  document.addEventListener('dblclick', () => clearTimeout(tm));
+  document.addEventListener('touchend', () => { if (Date.now() - (hz.lastTouch || 0) < 320) clearTimeout(tm); hz.lastTouch = Date.now(); }, { passive: true });
 }
 function hzNoteCard() {
   hzInsert(hzCard('hz-note-card', `<input class="hz-nt" maxlength="80" placeholder="${esc(t('hz.noteT'))}"><textarea class="fv-text hz-wi hz-nb" rows="2" maxlength="20000" placeholder="${esc(t('hz.noteB'))}"></textarea>
