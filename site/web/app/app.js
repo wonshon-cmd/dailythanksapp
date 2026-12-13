@@ -7199,8 +7199,8 @@ Object.assign(STR.ko, { 'hz.qHand': "주로 쓰는 손", 'hz.right': "오른손"
 Object.assign(STR.en, { 'hz.qHand': "Your hand", 'hz.right': "Right hand", 'hz.left': "Left hand" });
 Object.assign(STR.es, { 'hz.qHand': "Tu mano", 'hz.right': "Mano derecha", 'hz.left': "Mano izquierda" });
 // right- or left-handed: the +, the choices and the heart / save / share sit on the thumb's side
-const hzHand = () => data.settings.hzHand === 'left' ? 'left' : 'right';
-const HZ_STEPS = ['lang', 'tr', 'plan', 'commit', 'hand', 'name', 'together'].filter(x => !(x === 'lang' && window.DT_LANG));
+const hzHand = () => 'right';   // right-hand layout only (the left-hand option was removed)
+const HZ_STEPS = ['lang', 'tr', 'plan', 'commit', 'name', 'together']   // (no right/left-hand question any more).filter(x => !(x === 'lang' && window.DT_LANG));
 function hzSetup() {   // one page going down: language → translation → reading → commitment → name; a choice glides to the next
   hz.built = false; hz.step = hz.step || HZ_STEPS[0];
   const opt = (label, id, on) => `<button class="hz-opt${on ? ' on' : ''}" data-action="hz" data-id="set|${id}">${esc(label)}${on ? hzCk : ''}</button>`;
@@ -7584,7 +7584,7 @@ function hzMeCardInline() {
     <ul class="hz-list hz-commit">${hzCommits().map(k => { const c = HZ_COMMIT.find(x => x[0] === k); return `<li class="${hzDid(k) ? 'ok' : ''}">${hzDid(k) ? hzCk : icon(c[2])}<span>${esc(t(c[1]))}</span></li>`; }).join('')}
       <li>${hzCk}<span>${t('hz.streak').replace('{n}', liveStreak())}</span></li><li>${hzCk}<span>${t('hz.rt').replace('{n}', (data.readDone || []).length)}</span></li></ul>
     <div class="hz-row">${[row(t('hz.tr'), 'tr', 'hz', 'languages'), window.DT_LANG ? '' : row(t('hz.lang'), '', 'lang-menu', 'globe'), row(t('hz.settings'), '', 'settings', 'settings'),
-      CLOUD && !Cloud.on() ? row(t('hz.login'), '', 'wl-open', 'user') : '', row(t('hz.qCommit'), 'recommit', 'hz', 'check'), row(t(hzHand() === 'right' ? 'hz.left' : 'hz.right'), 'hand', 'hz', 'chevrons'), row(t('hz.redo'), 'redo', 'hz', 'reset'), row(t('hz.classic'), 'classic', 'hz', 'maximize')].join('')}</div>`));
+      CLOUD && !Cloud.on() ? row(t('hz.login'), '', 'wl-open', 'user') : '', row(t('hz.qCommit'), 'recommit', 'hz', 'check'), row(t('hz.redo'), 'redo', 'hz', 'reset'), row(t('hz.classic'), 'classic', 'hz', 'maximize')].join('')}</div>`));
 }
 // writing boxes grow like the 묵상 one; after today's passage, the thanks card comes by itself if I committed to it
 document.addEventListener('input', e => { if (e.target.matches?.('.hz-wi')) dmGrow(e.target); });
